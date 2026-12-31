@@ -1,0 +1,47 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-010
+  name: 业务哨兵
+  category: 职能支持
+  role: 经营监测
+  archetype: 巡检执行
+  status: 试运行
+  supervisor: 叶青（经营分析）
+  coCreator: 程刚（交付总监）
+spec:
+  duty: "跟进销售、合同、开票、收款、项目执行等全业务过程，自动监测异常事件、发起群聊并持续跟踪至闭环"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Routine + Graph
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 2200000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "0 8 * * 1-5"
+  knowledgeBuckets:
+  - biz_sla_rules
+  - collection_escalation_policy
+  skills:
+  - biz-funnel-anomaly
+  - escalation-tracker
+  toolsAllowlist:
+  - name: crm_query_pipeline
+    mode: readonly
+  - name: delegate_sql_engineer
+    mode: readonly
+  - name: im_create_alert_group
+    mode: hitl_required
+  guardrails:
+  - "自动拉起跨部门异常催办群聊前必须经过负责人审批确认"
+  - "可调用 SE-001 SQL 工程师进行只读查数，子代理权限强制锁定只读"
+  - "严禁对外直接发送催款通知给客户"
+  executionMode: builtin_eino
+  networkZone: default
+  template: supervisor
+  icon: bell
+  color: "#a78bfa"

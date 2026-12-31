@@ -1,0 +1,43 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-011
+  name: 工时管家
+  category: 职能支持
+  role: 工时管理
+  archetype: 审核单据
+  status: 待认领
+  supervisor: 待认领
+  coCreator: 实施交付组（待确认）
+spec:
+  duty: "帮助实施顾问与技术顾问管理项目工时"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: ReAct + Routine
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 800000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "0 16 * * 5"
+  knowledgeBuckets:
+  - project_timesheet_policy
+  skills:
+  - timesheet-nudge
+  - project-burn-rate
+  toolsAllowlist:
+  - name: erp_read_timesheet
+    mode: readonly
+  - name: im_remind_members
+    mode: hitl_required
+  guardrails:
+  - "工时批量填报或调整必须由本人/项目经理二次确认"
+  - "禁止跨项目挪用预算工时，发现超投入 > 15% 需预警"
+  executionMode: builtin_eino
+  networkZone: default
+  template: agent_routine
+  icon: clock
+  color: "#8b5cf6"

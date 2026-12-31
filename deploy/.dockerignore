@@ -1,0 +1,12 @@
+*
+!uniworker-linux-amd64
+!dist/
+!dist/uniworker-agent-*
+
+!im/
+!im/package*.json
+!im/bridge.mjs
+!im/events.mjs
+
+im/node_modules
+im/*.test.mjs

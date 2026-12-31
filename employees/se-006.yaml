@@ -1,0 +1,47 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-006
+  name: 服务巡检卫士
+  category: 交付运维
+  role: 服务运维
+  archetype: 巡检执行
+  status: 已上岗
+  supervisor: 高远（运维组）
+  coCreator: 王磊（客户成功）
+spec:
+  duty: "定期检测客户服务器与系统运行状态，预警系统异常，生成体检报告"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Routine + ReAct
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1600000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "0 7 * * *"
+  knowledgeBuckets:
+  - sla_thresholds
+  - ops_troubleshooting_sop
+  skills:
+  - host-health-audit
+  - anomaly-root-cause
+  toolsAllowlist:
+  - name: monitor_fetch_metrics
+    mode: readonly
+  - name: monitor_query_logs
+    mode: readonly
+  - name: ticket_create_p1
+    mode: hitl_required
+  guardrails:
+  - "严禁自动执行重启服务器、清空磁盘、杀生产进程等破坏性命令"
+  - "仅通过只读监控接口采数，发现 P1 级异常时发起应急工单审批"
+  - "体检报告中客户内网 IP 与主机凭证须做脱敏处理"
+  executionMode: remote_mcp
+  networkZone: prod-hz
+  template: agent_routine
+  icon: shield
+  color: "#14b8a6"

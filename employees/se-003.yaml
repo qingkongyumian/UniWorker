@@ -1,0 +1,47 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-003
+  name: 自动化测试师
+  category: 研发提效
+  role: 软件测试
+  archetype: 巡检执行
+  status: 共创中
+  supervisor: 吴浩（QA 组）
+  coCreator: 郑琳（交付部）
+spec:
+  duty: "基于测试用例自动完成软件测试，并生成测试报告与用户手册"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Supervisor
+    model: qwen-2.5-max
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1800000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "0 2 * * *"
+  knowledgeBuckets:
+  - qa_case_library
+  - product_user_manual_style
+  skills:
+  - testcase-runner
+  - manual-generator
+  toolsAllowlist:
+  - name: ci_run_testsuite
+    mode: readonly
+  - name: doc_export_manual
+    mode: readonly
+  - name: defect_create_issue
+    mode: hitl_required
+  guardrails:
+  - "仅允许在 staging / test 沙箱域名执行自动化测试，严禁触碰生产库"
+  - "遇支付、退款、发短信类用例强制使用 Mock 桩"
+  - "测试报告必须附带失败断言详情与截图证据路径"
+  executionMode: local_daemon
+  networkZone: office-dev
+  template: plan_execute
+  icon: flask
+  color: "#60a5fa"

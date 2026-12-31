@@ -1,0 +1,52 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-001
+  name: SQL 工程师
+  category: 研发提效
+  role: 数据分析
+  archetype: 分析生成
+  status: 已上岗
+  supervisor: 林工（架构组）
+  coCreator: 赵敏（数据组）
+spec:
+  duty: "输入数据分析需求，输出 SQL 语句；同时作为公司各类 AI 助手做数据分析时的后台搭档"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: ReAct + Graph
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 2000000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "0 9 * * 1"
+  knowledgeBuckets:
+  - dw_schema_catalog
+  - biz_metric_dictionary
+  - sql_golden_examples
+  skills:
+  - schema-grounding
+  - sql-readonly-guard
+  - assistant-copilot-api
+  toolsAllowlist:
+  - name: db_search_schema
+    mode: readonly
+  - name: db_run_readonly_sql
+    mode: readonly
+  - name: chart_render_spec
+    mode: readonly
+  - name: export_large_csv
+    mode: hitl_required
+  guardrails:
+  - "严禁生成或执行 DELETE / UPDATE / DROP / ALTER / TRUNCATE 等写操作"
+  - "所有查询必须通过只读校验与 LIMIT 1000 上限拦截"
+  - "不得在 SQL 注释或结果中输出客户手机号、身份证原文"
+  - "必须标注引用的数据库表名与口径来源，禁止臆造字段"
+  executionMode: builtin_eino
+  networkZone: default
+  template: sql_graph
+  icon: database
+  color: "#2196f3"

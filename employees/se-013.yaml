@@ -1,0 +1,47 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-013
+  name: 智能报销助理
+  category: 职能支持
+  role: 财务报销
+  archetype: 审核单据
+  status: 共创中
+  supervisor: 待认领（财务 IT）
+  coCreator: 王芳（财务部）
+spec:
+  duty: "识别各类发票与辅助单据，自动完成报销单填报"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: VLM + Form + HITL
+    model: qwen-vl-max
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1300000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - finance_expense_standard_2026
+  - tax_title_whitelist
+  skills:
+  - invoice-vlm-extract
+  - expense-policy-check
+  toolsAllowlist:
+  - name: vlm_parse_invoice
+    mode: readonly
+  - name: finance_check_duplicate
+    mode: readonly
+  - name: finance_submit_claim
+    mode: hitl_required
+  guardrails:
+  - "严禁跳过抬头核对、税号一致性、重复发票查重与差标校验"
+  - "仅自动生成“报销单草稿”，正式提交财务审批流前必须由申请人确认"
+  - "超标准金额或无合规附件的单据自动标黄拦截"
+  executionMode: builtin_eino
+  networkZone: default
+  template: workflow_hitl
+  icon: receipt
+  color: "#e879f9"

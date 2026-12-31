@@ -1,0 +1,47 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-002
+  name: 智能配置师
+  category: 研发提效
+  role: 自动化配置
+  archetype: 分析生成
+  status: 试运行
+  supervisor: 陈涛（产品研发）
+  coCreator: 周洁（实施部）
+spec:
+  duty: "根据需求文档直接生成产品配置脚本，终极目标是需求文档 100% 自动化配置"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Plan-Execute
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1500000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - product_config_spec
+  - env_baseline_templates
+  skills:
+  - prd-to-config-dsl
+  - config-diff-verifier
+  toolsAllowlist:
+  - name: doc_parse_prd
+    mode: readonly
+  - name: config_schema_lookup
+    mode: readonly
+  - name: config_apply_staging
+    mode: hitl_required
+  guardrails:
+  - "生成脚本默认仅输出 Dry-Run Diff，禁止直接写入生产配置库"
+  - "提交测试/生产环境配置前强制触发 HITL 人工审核卡点"
+  - "必须检查枚举值冲突与历史配置回滚语句完整性"
+  executionMode: builtin_eino
+  networkZone: default
+  template: plan_execute
+  icon: sliders
+  color: "#38bdf8"

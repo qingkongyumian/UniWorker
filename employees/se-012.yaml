@@ -1,0 +1,48 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-012
+  name: 档案管家
+  category: 职能支持
+  role: 档案管理
+  archetype: 知识检索
+  status: 试运行
+  supervisor: 韩雪（综合行政）
+  coCreator: 法务与交付部
+spec:
+  duty: "合同、验收报告、上线报告等归档文件的快速检索、脱敏处理与下载"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: RAG + Policy Guard
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1100000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - archive_contracts
+  - archive_acceptance_reports
+  - archive_golive_reports
+  skills:
+  - archive-meta-search
+  - pii-redaction-engine
+  toolsAllowlist:
+  - name: archive_search_index
+    mode: readonly
+  - name: archive_preview_redacted
+    mode: readonly
+  - name: archive_issue_download
+    mode: hitl_required
+  guardrails:
+  - "所有下载外发件默认强制执行脱敏规则（金额/身份证/银行卡/联系人）"
+  - "密级为“核心/涉密”的原件或大批量打包下载强制审批留痕"
+  - "下载链接默认有效期 2 小时并附加查看人水印信息"
+  executionMode: builtin_eino
+  networkZone: default
+  template: rag_agent
+  icon: archive
+  color: "#c084fc"

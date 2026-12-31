@@ -1,0 +1,46 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-014
+  name: 制度百事通
+  category: 职能支持
+  role: 行政后勤
+  archetype: 知识检索
+  status: 已上岗
+  supervisor: 韩雪（综合行政）
+  coCreator: 人事与财务部
+spec:
+  duty: "行政、财务、人事等制度咨询与答疑"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: RAG + Citations
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 900000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - admin_handbook_2026
+  - finance_rules_2026
+  - hr_leave_benefits_2026
+  skills:
+  - policy-qa-grounded
+  - hr-handoff-router
+  toolsAllowlist:
+  - name: kb_search_policies
+    mode: readonly
+  - name: im_route_hr_contact
+    mode: readonly
+  guardrails:
+  - "所有制度回答必须标注条款章节与生效日期，过期制度自动过滤"
+  - "涉及个人薪资、绩效、处分隐私问题禁止代答，引导联系 HRBP"
+  - "遇到跨制度冲突时列出双方原文并提示提交人工核实"
+  executionMode: builtin_eino
+  networkZone: default
+  template: rag_agent
+  icon: compass
+  color: "#94a3b8"

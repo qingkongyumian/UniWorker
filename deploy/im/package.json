@@ -1,0 +1,12 @@
+{
+  "name": "uniworker-im",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts":{"test":"node --test *.test.mjs"},
+  "dependencies":{
+    "@wecom/aibot-node-sdk":"1.0.7",
+    "@larksuiteoapi/node-sdk":"1.78.0",
+    "dingtalk-stream":"2.1.5"
+  }
+}

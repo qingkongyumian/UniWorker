@@ -1,0 +1,45 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-004
+  name: 流程绘图师
+  category: 研发提效
+  role: 流程架构
+  archetype: 分析生成
+  status: 已上岗
+  supervisor: 孙凯（架构组）
+  coCreator: 刘婷（业务分析）
+spec:
+  duty: "输入一段业务流程的文字描述，生成专业泳道图；也支持手工精修"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Graph Workflow
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 900000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - example_process_standards
+  - bpmn_notation_guide
+  skills:
+  - swimlane-synthesizer
+  - bpmn-validator
+  toolsAllowlist:
+  - name: svg_layout_engine
+    mode: readonly
+  - name: wiki_publish_diagram
+    mode: hitl_required
+  guardrails:
+  - "泳道图必须显式包含“发起角色、审批节点、异常分支、结束态”四要素"
+  - "生成后保留结构化 JSON 与 SVG，确保人工精修无损回存"
+  - "不得擅自省略文字描述中明确提到的合规审批环节"
+  executionMode: builtin_eino
+  networkZone: default
+  template: swimlane_graph
+  icon: workflow
+  color: "#0ea5e9"

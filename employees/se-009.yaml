@@ -1,0 +1,49 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-009
+  name: 合同预审员
+  category: 商务法务
+  role: 合同审核
+  archetype: 审核单据
+  status: 试运行
+  supervisor: 陆明（法务合规）
+  coCreator: 宋佳（销售部）
+spec:
+  duty: "帮助销售预审合同核心条款，在提交公司领导审批前提前修正常见问题"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Eino Graph + HITL
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 2000000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - legal_redlines_v3
+  - standard_contract_templates
+  - past_dispute_cases
+  skills:
+  - contract-clause-audit
+  - redline-diff-writer
+  toolsAllowlist:
+  - name: doc_parse_contract
+    mode: readonly
+  - name: kb_search_legal_rules
+    mode: readonly
+  - name: oa_submit_legal_review
+    mode: hitl_required
+  guardrails:
+  - "AI 预审结论仅作为风险提示与修正建议，不可替代法务正式签批"
+  - "凡涉及违约金 > 合同额 20%、知识产权归属转移、无限连带责任强制标红并挂起"
+  - "合同文本进大模型前须脱敏客户统一信用代码、银行账号与法人证件号"
+  - "审批恢复时严格继承原销售发起人权限，禁止越权借用法务权限"
+  executionMode: builtin_eino
+  networkZone: default
+  template: workflow_hitl
+  icon: scale
+  color: "#fbbf24"

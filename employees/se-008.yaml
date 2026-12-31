@@ -1,0 +1,46 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-008
+  name: 产品知识专家
+  category: 商务法务
+  role: 产品问答
+  archetype: 知识检索
+  status: 已上岗
+  supervisor: 唐静（产品中心）
+  coCreator: 何斌（售前部）
+spec:
+  duty: "问不倒的产品知识专家，熟悉公司所有产品的设计逻辑与常见问题答案"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: RAG + Citations
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1400000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - product_prd_wiki
+  - presale_faq_gold
+  - version_release_notes
+  skills:
+  - hybrid-rag-cite
+  - faq-gap-reporter
+  toolsAllowlist:
+  - name: kb_hybrid_search
+    mode: readonly
+  - name: kb_read_chunk
+    mode: readonly
+  guardrails:
+  - "所有回答必须引用具体产品文档编号与版本，无依据时明确回复“知识库暂未收录”"
+  - "禁止对外承诺未立项的路线图功能或私自报价折扣"
+  - "严格遵循知识分桶权限，不向售前泄露内部成本与源码逻辑"
+  executionMode: builtin_eino
+  networkZone: default
+  template: rag_agent
+  icon: book
+  color: "#f59e0b"

@@ -1,0 +1,47 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-005
+  name: 部署机器人
+  category: 研发提效
+  role: 自动化部署
+  archetype: 巡检执行
+  status: 试运行
+  supervisor: 马杰（DevOps）
+  coCreator: 赵伟（交付部）
+spec:
+  duty: "自动调用技能完成系统全流程自动化部署，简化人工操作，提升交付与运维效率"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Eino Graph + HITL
+    model: deepseek-v3.2
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1200000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "on_demand"
+  knowledgeBuckets:
+  - deployment_runbooks
+  - rollback_playbooks
+  skills:
+  - release-preflight-check
+  - rolling-deploy-skill
+  toolsAllowlist:
+  - name: ci_inspect_release
+    mode: readonly
+  - name: monitor_probe_health
+    mode: readonly
+  - name: k8s_prod_rollout
+    mode: hitl_required
+  guardrails:
+  - "所有生产环境部署、镜像切换、数据库迁移必须 100% 挂起等待人工审批"
+  - "部署前必须执行健康检查与回滚快照确认，缺少回滚点直接阻塞"
+  - "密钥与部署凭证仅通过网关注入，严禁打印在 Trace 日志中"
+  executionMode: local_daemon
+  networkZone: office-dev
+  template: workflow_hitl
+  icon: rocket
+  color: "#2563eb"

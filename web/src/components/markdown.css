@@ -1,0 +1,32 @@
+.uw-markdown {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font: 14px/1.8 system-ui, "Microsoft YaHei", sans-serif;
+}
+.uw-markdown :is(h1,h2,h3,h4,h5,h6) {
+  margin: 1.2em 0 .5em;
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.uw-markdown h1 { font-size: 21px; }
+.uw-markdown h2 { font-size: 18px; }
+.uw-markdown p { margin: .7em 0; font: inherit; color: inherit; white-space: pre-line; }
+.uw-markdown ul, .uw-markdown ol { margin: .5em 0; padding-left: 1.7em; }
+.uw-markdown ul { list-style: disc; }
+.uw-markdown ol { list-style: decimal; }
+.uw-markdown li + li { margin-top: .25em; }
+.uw-markdown a { color: var(--info); text-decoration: underline; }
+.uw-markdown blockquote { margin: 1em 0; padding: .3em 1em; border-left: 3px solid var(--brand-accent); color: var(--ink-2); }
+.uw-markdown code { font: 13px/1.65 ui-monospace, monospace; background: var(--hover); padding: 2px 4px; border-radius: 4px; }
+.uw-markdown pre { overflow-x: auto; white-space: pre; background: var(--surface-soft); padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.uw-markdown pre code { padding: 0; background: none; }
+.uw-table-scroll { overflow-x: auto; margin: 1em 0; }
+.uw-markdown table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.uw-markdown :is(th,td) { padding: 8px 12px; border: 1px solid var(--line-strong); min-width: 6em; }
+.uw-markdown th { background: var(--surface-soft); font-weight: 600; }
+.uw-markdown > :first-child { margin-top: 0; }
+.uw-markdown > :last-child { margin-bottom: 0; }

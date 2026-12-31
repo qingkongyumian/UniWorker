@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: uniworker-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: uniworker
+      POSTGRES_USER: ${PG_USER:-uniworker}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?set database password}
+    volumes:
+      - uniworker_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-uniworker} -d uniworker"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  uniworker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: uniworker-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      UNIWORKER_ADDR: ":8080"
+      UNIWORKER_DB_DRIVER: postgres
+      UNIWORKER_DB_DSN: "postgres://${PG_USER:-uniworker}:${PG_PASSWORD:?set database password}@postgres:5432/uniworker?sslmode=disable"
+      UNIWORKER_JWT_SECRET: ${JWT_SECRET:?set signing secret}
+      UNIWORKER_SECRET_KEY: ${UNIWORKER_SECRET_KEY:-}
+      UNIWORKER_EMPLOYEES_DIR: /app/employees
+      UNIWORKER_SKILLS_DIR: /app/skills
+      UNIWORKER_LLM_BASE_URL: ${LLM_BASE_URL:-}
+      UNIWORKER_LLM_API_KEY: ${LLM_API_KEY:-}
+      UNIWORKER_LLM_DEFAULT_MODEL: ${LLM_DEFAULT_MODEL:-deepseek-v3.2}
+    volumes:
+      - ../employees:/app/employees:ro
+      - ../skills:/app/skills:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+volumes:
+  uniworker_pgdata:

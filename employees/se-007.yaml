@@ -1,0 +1,47 @@
+apiVersion: uniworker.example.org/v1
+kind: SiliconEmployee
+metadata:
+  badge: SE-007
+  name: 行业情报员
+  category: 交付运维
+  role: 情报收集
+  archetype: 知识检索
+  status: 已上岗
+  supervisor: 许诺（战略运营）
+  coCreator: Angela（AI 计划）
+spec:
+  duty: "定期收集不同类型的行业情报与热点分析，推送至公司各群"
+  runtime:
+    engine: cloudwego/eino-adk@v0.9.24
+    mode: Routine + Summarize
+    model: qwen-2.5-max
+    checkpointStore: postgres://uniworker/eino_checkpoints
+    permissionPolicy: preserve_original_requester
+    subagentMode: readonly_forced
+  budget:
+    monthlyTokenLimit: 1000000
+    alertThresholdPct: 80
+    autoPauseOnExceed: true
+  schedule: "30 8 * * 1-5"
+  knowledgeBuckets:
+  - competitor_watchlist
+  - industry_policy_archive
+  skills:
+  - intel-dedup-rank
+  - briefing-formatter
+  toolsAllowlist:
+  - name: kb_search_topics
+    mode: readonly
+  - name: intel_fetch_feeds
+    mode: readonly
+  - name: im_broadcast_group
+    mode: hitl_required
+  guardrails:
+  - "每条情报必须附原始来源与发布日期，严禁编造数据或传闻"
+  - "对外群/全员大群批量推送前需经负责人快速审批确认"
+  - "自动过滤重复稿件与软文推广，标注对本企业业务的影响等级"
+  executionMode: builtin_eino
+  networkZone: default
+  template: workflow_hitl
+  icon: radar
+  color: "#2dd4bf"

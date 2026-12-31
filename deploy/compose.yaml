@@ -1,0 +1,31 @@
+services:
+  uniworker:
+    build: .
+    image: uniworker:v6
+    container_name: uniworker
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    ports:
+      - "80:8080"
+      - "8080:8080"
+    environment:
+      - UNIWORKER_ADDR=:8080
+      - UNIWORKER_DB_DRIVER=sqlite
+      - UNIWORKER_DB_DSN=/app/data/uniworker.db
+      - UNIWORKER_EMPLOYEES_DIR=/app/employees
+      - UNIWORKER_SKILLS_DIR=/app/skills
+      - UNIWORKER_AUTH_STRICT=true
+      - UNIWORKER_ALLOW_DEMO_SSO=${UNIWORKER_ALLOW_DEMO_SSO:-false}
+      - UNIWORKER_PUBLIC_URL=${UNIWORKER_PUBLIC_URL:?set public URL in .env}
+      - UNIWORKER_JWT_SECRET=${UNIWORKER_JWT_SECRET:?set strong 32+ char secret in .env}
+      - UNIWORKER_SECRET_KEY=${UNIWORKER_SECRET_KEY:-}
+      - UNIWORKER_ADMIN_PASSWORD=${UNIWORKER_ADMIN_PASSWORD:-}
+    volumes:
+      - ./data:/app/data
+      - ../skills:/app/skills:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

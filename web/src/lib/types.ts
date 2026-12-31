@@ -1,0 +1,404 @@
+export interface Principal {
+  userId: string;
+  username: string;
+  displayName: string;
+  role: string;
+  dept: string;
+  status: string;
+}
+
+export interface Factory {
+  id: string;
+  code: string;
+  name: string;
+  region: string;
+  color: string;
+  status: string;
+  clonedFrom: string;
+  modelUrl: string;
+  modelName: string;
+  modelReady: boolean;
+  checklist?: { host?: boolean; model?: boolean; im?: boolean };
+  employeeCount: number;
+  hostCount: number;
+  botCount: number;
+  memberCount: number;
+  createdAt: string;
+}
+
+export interface FactoryMember {
+  factoryId: string;
+  userId: string;
+  username: string;
+  displayName: string;
+  role: string;
+  dept: string;
+  imBound: string;
+  status: string;
+}
+
+export interface SkillRef {
+  name: string;
+  ver: string;
+  desc: string;
+}
+
+export interface ToolPolicy {
+  name: string;
+  connector: string;
+  hitl: boolean;
+}
+
+export interface RevisionRecord {
+  id: string;
+  employeeId: string;
+  ver: string;
+  yamlSpec: string;
+  author: string;
+  note: string;
+  date: string;
+}
+
+export interface Employee {
+  id: string;
+  badge: string;
+  name: string;
+  category: string;
+  role: string;
+  archetype: string;
+  template: string;
+  executionMode: string;
+  networkZone: string;
+  icon: string;
+  color: string;
+  duty: string;
+  status: string;
+  supervisor: string;
+  coCreator: string;
+  model: string;
+  einoMode: string;
+  activeRevisionId: string;
+  activeRevisionVer: string;
+  budgetTokens: number;
+  usedTokens: number;
+  pauseReason: string;
+  closedLoopRate: number;
+  humanInterventionRate: number;
+  avgDurationSec: number;
+  tasksCompleted: number;
+  guardrails: string[];
+  skills: SkillRef[];
+  toolsAllowlist: ToolPolicy[];
+  knowledgeBuckets: string[];
+  samplePrompt: string;
+  yamlSpec: string;
+  revisions?: RevisionRecord[];
+  updatedAt: string;
+}
+
+export interface TraceEvent {
+  id?: string;
+  runId?: string;
+  taskId?: string;
+  seq: number;
+  name: string;
+  kind: string;
+  latencyMs: number;
+  tokens: number;
+  detail: string;
+  io: string;
+  createdAt?: string;
+}
+
+export interface ArtifactRecord {
+  id: string;
+  taskId: string;
+  employeeId: string;
+  type: string;
+  title: string;
+  payload: Record<string, any>;
+  version: number;
+  updatedBy: string;
+  createdAt: string;
+}
+
+export interface ApprovalRecord {
+  canDecide: boolean;
+  id: string;
+  taskId: string;
+  runId: string;
+  employeeId: string;
+  taskTitle?: string;
+  checkpointId: string;
+  interruptId: string;
+  originalRequesterId: string;
+  originalRequester: string;
+  requesterRole?: string;
+  tool: string;
+  risk: string;
+  summary: string;
+  args: string;
+  editedArgs?: string;
+  status: string;
+  decisionNote?: string;
+  decidedBy?: string;
+  decidedAt?: string;
+  expiresAt: string;
+  ttlMin: number;
+  createdAt: string;
+}
+
+export interface Task {
+  unread?: boolean;
+  preview?: string;
+  id: string;
+  employeeId: string;
+  revisionId: string;
+  revisionVer: string;
+  executionMode: string;
+  networkZone: string;
+  runnerId: string;
+  title: string;
+  prompt: string;
+  status: string;
+  priority: string;
+  trigger: string;
+  requesterId: string;
+  requester: string;
+  requesterRole: string;
+  checkpointId: string;
+  durationSec: number;
+  tokensUsed: number;
+  createdAt: string;
+  updatedAt: string;
+  steps: TraceEvent[];
+  approval?: ApprovalRecord;
+  artifact?: ArtifactRecord;
+}
+
+export interface MCPToolInfo {
+  name: string;
+  description: string;
+  readOnly: boolean;
+}
+
+export interface MCPPolicyConfig {
+  readOnlySql: boolean;
+  redactPii: boolean;
+  requireHitl: boolean;
+  maxBytes: number;
+  allowedPaths?: string[];
+}
+
+export interface RunnerMCPServer {
+  id: string;
+  runnerId: string;
+  mcpName: string;
+  transport: string;
+  lifecycle: string;
+  tools: MCPToolInfo[];
+  policies: MCPPolicyConfig;
+  healthStatus: string;
+  lastProbeAt: string;
+  lastError: string;
+  enabled: boolean;
+  updatedAt: string;
+}
+
+export interface RunnerNode {
+  id: string;
+  name: string;
+  kind: string;
+  networkZone: string;
+  capabilities: string[];
+  status: string;
+  ownerUserId: string;
+  keyFingerprint?: string;
+  osArch?: string;
+  agentVersion?: string;
+  visibility: string;
+  sharedWith?: string[];
+  maxConcurrentTasks: number;
+  activeTasks: number;
+  e2eeEnabled: boolean;
+  healthState?: string;
+  localUiUrl?: string;
+  leaseExpiresAt?: string;
+  lastHeartbeatAt?: string;
+  mcpServers?: RunnerMCPServer[];
+}
+
+export interface IMBinding {
+  id: string;
+  channel: string;
+  name: string;
+  appOrBotId: string;
+  externalTenantKey: string;
+  secretConfigured: boolean;
+  routeMode: string;
+  defaultEmployeeId: string;
+  enabled: boolean;
+  status: string;
+  lastEventAt: string;
+  messagesReceivedCnt: number;
+  updatedAt: string;
+}
+
+export interface IMInboxEvent {
+  id: string;
+  bindingId: string;
+  externalMsgId: string;
+  chatId: string;
+  chatType: string;
+  senderExtId: string;
+  text: string;
+  taskId: string;
+  status: string;
+  receivedAt: string;
+}
+
+export interface MCPConnector {
+  id: string;
+  name: string;
+  proto: string;
+  endpoint: string;
+  auth: string;
+  mode: string;
+  qps: string;
+  enabled: boolean;
+  tools: string[];
+  updatedAt: string;
+}
+
+export interface RedactionRule {
+  id: string;
+  name: string;
+  pattern: string;
+  replacement: string;
+  enabled: boolean;
+  hitsToday: number;
+}
+
+export interface AuditLog {
+  id: string;
+  actorId: string;
+  actorName: string;
+  action: string;
+  resourceType: string;
+  resourceId: string;
+  detail: string;
+  createdAt: string;
+}
+
+export interface AuditQueryParams {
+  q?: string;
+  category?: string;
+  action?: string;
+  actor?: string;
+  resourceType?: string;
+  resourceId?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AuditQueryResult {
+  items: AuditLog[];
+  total: number;
+  page: number;
+  pageSize: number;
+  actors: string[];
+  resourceTypes: string[];
+}
+
+export interface AppSettings {
+  llmBaseUrl?: string;
+  llmKeySet?: boolean;
+  llmModel?: string;
+  runtimeMode?: string;
+  llmDefaultModel?: string;
+  approvalTtlSeconds?: number;
+  publicUrl?: string;
+  [key: string]: any;
+}
+
+export interface BrandingConfig {
+  notice?: string;
+  support?: string;
+  accent?: string;
+  orgName: string;
+  platformName: string;
+  subtitle: string;
+  badgeTitle: string;
+  workspaceName: string;
+  logoText: string;
+}
+
+export type ViewKey =
+  | 'badges'
+  | 'tasks'
+  | 'approvals'
+  | 'hosts'
+  | 'channels'
+  | 'tools'
+  | 'settings'
+  | 'guide';
+
+export type Plan = { model?: string; agent: string; host: string; skills: string[]; tools: string[] };
+export type Catalog = {
+  models: string[];
+  agents: string[];
+  grants: Record<string, string[]>;
+  skills: string[];
+  tools: { host: string; label: string; name: string; read: boolean; zone: string }[];
+};
+export type Message = { seq: number; run: string; speaker: string; body: string; at: string };
+export type WorkKind = 'project' | 'issue' | 'doc' | 'squad' | 'template';
+export type Work = {
+  id: string;
+  kind: WorkKind;
+  title: string;
+  body: string;
+  version: number;
+  owner: string;
+  project: string;
+  modified: string;
+  private: boolean;
+  archived: boolean;
+  members: string[];
+  steps: string[];
+  stage: number;
+  state: string;
+  employee: string;
+  assignee: string;
+  start: string;
+  folder: string;
+  due: string;
+  priority: string;
+  labels: string;
+  parent: string;
+  source: string;
+  blocker: string;
+  duplicate: string;
+  tasks: string[];
+  fields: Record<string, string>;
+  comments: {
+    mention?: string;
+    proposed?: string;
+    accepted?: boolean;
+    line?: number;
+    anchor?: string;
+    reactions?: Record<string, string[]>;
+    id: string;
+    body: string;
+    name: string;
+    author: string;
+    reply: string;
+    at: string;
+    likes: string[];
+    pinned: boolean;
+    resolved: boolean;
+    deleted: boolean;
+  }[];
+};
