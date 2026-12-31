@@ -38,6 +38,11 @@ jobs:
         working-directory: web
         run: npm run build
 
+      # 防「样式整段被误删」：className 里的类名必须在样式表里有定义
+      - name: Check className tokens
+        working-directory: web
+        run: node scripts/check-classnames.mjs
+
       # 原型与正式前端共享 web/src 下的样式与组件，改动后必须重建原型
       - name: Rebuild prototype
         working-directory: web
