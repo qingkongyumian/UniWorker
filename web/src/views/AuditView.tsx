@@ -7,9 +7,9 @@ export function describeAuditAction(action: string): { label: string; tagClass: 
   const exact: Record<string, { label: string; tagClass: string }> = {
     'auth.login': { label: '账号登录', tagClass: 'tag-info' },
     'auth.password_changed': { label: '修改密码', tagClass: 'tag-warn' },
-    'runner.enroll_token': { label: '签发配对码', tagClass: 'tag-brand' },
+    'runner.enroll_token': { label: '签发配对码', tagClass: 'tag-accent' },
     'runner.policy': { label: '设备策略变更', tagClass: 'tag-info' },
-    'runner.mcp_call': { label: '调用本机 MCP', tagClass: 'tag-brand' },
+    'runner.mcp_call': { label: '调用本机 MCP', tagClass: 'tag-accent' },
     'runner.revoked': { label: '吊销设备', tagClass: 'tag-err' },
     'employee.created': { label: '创建数字员工', tagClass: 'tag-ok' },
     'employee.claimed': { label: '认领工牌', tagClass: 'tag-ok' },
@@ -29,7 +29,7 @@ export function describeAuditAction(action: string): { label: string; tagClass: 
   };
   if (exact[a]) return exact[a];
   if (a.startsWith('auth.')) return { label: '账号与认证', tagClass: 'tag-info' };
-  if (a.startsWith('runner.')) return { label: '宿主机操作', tagClass: 'tag-brand' };
+  if (a.startsWith('runner.')) return { label: '宿主机操作', tagClass: 'tag-accent' };
   if (a.startsWith('employee.')) return { label: '数字员工变更', tagClass: 'tag-ok' };
   if (a.startsWith('approval.')) return { label: '高危审批', tagClass: 'tag-warn' };
   if (a.startsWith('guard.')) return { label: '安全护栏', tagClass: 'tag-warn' };
@@ -331,7 +331,7 @@ export function AuditView({
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button className="btn btn-primary btn-sm" onClick={runSearch} disabled={loading}>
+                <button className="btn btn-violet btn-sm" onClick={runSearch} disabled={loading}>
                   {loading ? '查询中…' : '查询'}
                 </button>
                 <button className="btn btn-sm" onClick={resetAll}>
@@ -396,7 +396,7 @@ export function AuditView({
                           {a.createdAt}
                         </td>
                         <td>
-                          <span className={`tag ${meta.tagClass}`}>{meta.label}</span>
+                          <span className={`pill ${meta.tagClass}`}>{meta.label}</span>
                           <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 2 }}>
                             {a.action}
                           </div>

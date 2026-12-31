@@ -130,7 +130,7 @@ export function ConnectHostModal({
             </div>
           )}
           {!cmds ? (
-            <button className="btn btn-primary" disabled={busy} onClick={generate}>
+            <button className="btn btn-violet" disabled={busy} onClick={generate}>
               {busy ? '生成中…' : '生成一次性接入命令'}
             </button>
           ) : (
@@ -275,7 +275,7 @@ export function NewTaskModal({
             取消
           </button>
           <button
-            className="btn btn-primary"
+            className="btn btn-violet"
             disabled={busy || !plan.agent || (!!plan.host && !plan.tools.length) || !prompt.trim() || !empId}
             onClick={submit}
           >
@@ -355,7 +355,7 @@ export function CreateEmployeeModal({
           <button className="btn" onClick={onClose}>
             取消
           </button>
-          <button className="btn btn-primary" disabled={busy} onClick={submit}>
+          <button className="btn btn-violet" disabled={busy} onClick={submit}>
             {busy ? '颁发中…' : '颁发工牌'}
           </button>
         </div>

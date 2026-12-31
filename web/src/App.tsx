@@ -144,7 +144,7 @@ function ModelForm({ settings, done }: { settings: AppSettings; done: () => void
         </label>
       )}
       {err && <p role="alert">{err}</p>}
-      <button className="btn btn-primary" disabled={busy || (!local && !ack)}>
+      <button className="btn btn-violet" disabled={busy || (!local && !ack)}>
         保存并返回向导
       </button>
     </form>
@@ -277,7 +277,7 @@ function BrandingForm({
         />
       </label>
       {err && <p role="alert">{err}</p>}
-      <button className="btn btn-primary" disabled={busy}>
+      <button className="btn btn-violet" disabled={busy}>
         {busy ? '保存中…' : '保存企业定制'}
       </button>
     </form>
@@ -360,7 +360,6 @@ export default function App() {
   const [ackPw, setAckPw] = useState(false);
   const [mode, setMode] = useState<'workbench' | 'board'>('workbench');
   const [gallery, setGallery] = useState(false);
-  const [dark, theme] = useState(localStorage.getItem('uw-dark') === '1');
   const [err, error] = useState('');
   const [msg, notify] = useState('');
   const [busy, setBusy] = useState(false);
@@ -434,10 +433,6 @@ export default function App() {
       generation.current++;
     };
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    localStorage.setItem('uw-dark', dark ? '1' : '0');
-  }, [dark]);
   if (!auth)
     return (
       <div className="uw-login">
@@ -488,7 +483,7 @@ export default function App() {
             </p>
           )}
           {err && <p role="alert">{err}</p>}
-          <button className="btn btn-primary" disabled={busy}>
+          <button className="btn btn-violet" disabled={busy}>
             {busy ? '登录中…' : '登录'}
           </button>
         </form>
@@ -639,7 +634,7 @@ export default function App() {
   );
   const pageAction =
     page === 'hosts' && admin ? (
-      <button className="btn btn-primary" onClick={() => open('host')}>
+      <button className="btn btn-violet" onClick={() => open('host')}>
         + 接入宿主机
       </button>
     ) : page === 'employees' && admin ? (
@@ -656,12 +651,12 @@ export default function App() {
         <button className="btn" onClick={() => setGallery(!gallery)}>
           {gallery ? '工牌展示' : '员工列表'}
         </button>
-        <button className="btn btn-primary" onClick={() => open('new')}>
+        <button className="btn btn-violet" onClick={() => open('new')}>
           + 创建员工
         </button>
       </>
     ) : page === 'tasks' || page === 'inbox' ? (
-      <button className="btn btn-primary" onClick={() => newTask()}>
+      <button className="btn btn-violet" onClick={() => newTask()}>
         + 委派任务
       </button>
     ) : null;
@@ -699,9 +694,6 @@ export default function App() {
           <span className="truncate" style={{ flex: 1 }}>
             {user.username}
           </span>
-          <button className="btn btn-sm" onClick={() => theme(!dark)}>
-            {dark ? '浅色' : '深色'}
-          </button>
           <button className="btn btn-sm" onClick={logout}>
             退出
           </button>
@@ -979,7 +971,7 @@ export default function App() {
                   <h2>还没有数字员工</h2>
                   <p>创建后，这里只展示你配置的工牌。</p>
                   {admin ? (
-                    <button className="btn btn-primary" onClick={() => open('new')}>
+                    <button className="btn btn-violet" onClick={() => open('new')}>
                       创建第一位员工
                     </button>
                   ) : (
@@ -1140,7 +1132,7 @@ export default function App() {
                       当前是 HTTP 连接，密码在传输途中未加密。我了解风险，仍要提交。
                     </label>
                   )}
-                  <button className="btn btn-primary" disabled={!local && !ackPw}>
+                  <button className="btn btn-violet" disabled={!local && !ackPw}>
                     更新密码
                   </button>
                 </form>
@@ -1201,7 +1193,7 @@ export default function App() {
               <p>实际完成　{employee.tasksCompleted} 项</p>
               <p>模型　{settings.llmModel || '未配置'}</p>
               <button
-                className="btn btn-primary"
+                className="btn btn-violet"
                 onClick={() => {
                   close();
                   newTask(emp);

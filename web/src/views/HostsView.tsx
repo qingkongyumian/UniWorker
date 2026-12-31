@@ -98,7 +98,7 @@ export function HostsView({
           <p style={{ color: 'var(--ink-2)' }}>
             在运行着需要使用工具的电脑上运行一行安装命令，纯出站加密连回当前工作区，无需开放任何公网端口。
           </p>
-          <button className="btn btn-primary" onClick={onOpenConnect}>
+          <button className="btn btn-violet" onClick={onOpenConnect}>
             + 启动接入向导
           </button>
         </div>
@@ -263,11 +263,11 @@ export function HostsView({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <h1 style={{ margin: 0, fontSize: 20, fontWeight: 750 }}>{h.name}</h1>
-                <span className={`tag ${h.status === 'online' ? 'tag-ok' : 'tag-lock'}`}>
+                <span className={`pill ${h.status === 'online' ? 'tag-ok' : 'tag-lock'}`}>
                   <span className={`dot ${h.status === 'online' ? 'dot-ok pulse' : 'dot-muted'}`} />
                   {h.status === 'online' ? '在线' : h.status === 'revoked' ? '已吊销' : '离线'}
                 </span>
-                {h.e2eeEnabled && <span className="tag tag-brand">E2EE 隧道</span>}
+                {h.e2eeEnabled && <span className="tag tag-accent">E2EE 隧道</span>}
               </div>
               <div style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 4 }}>
                 {h.networkZone} · {h.osArch || 'native'} · Agent {h.agentVersion || '版本未知'} ·{' '}
@@ -405,7 +405,7 @@ export function HostsView({
                                   {tools.length > 8 && (
                                     <button
                                       type="button"
-                                      className="tag tag-brand"
+                                      className="tag tag-accent"
                                       style={{ cursor: 'pointer', border: '1px dashed var(--brand-accent)' }}
                                       onClick={() =>
                                         setExpandedMcps((prev) => ({
@@ -429,7 +429,7 @@ export function HostsView({
                             </td>
                             <td style={{ textAlign: 'right' }}>
                               <span
-                                className={`tag ${
+                                className={`pill ${
                                   m.healthStatus === 'online'
                                     ? 'tag-ok'
                                     : m.healthStatus === 'error'
@@ -469,7 +469,7 @@ export function HostsView({
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                         {agentClis.length ? (
                           agentClis.map((c) => (
-                            <span key={c} className="mono tag tag-brand">
+                            <span key={c} className="mono tag tag-accent">
                               {c}
                             </span>
                           ))
@@ -534,7 +534,7 @@ export function HostsView({
                                 {a.createdAt}
                               </td>
                               <td>
-                                <span className={`tag ${meta.tagClass}`}>{meta.label}</span>
+                                <span className={`pill ${meta.tagClass}`}>{meta.label}</span>
                               </td>
                               <td style={{ fontSize: 12.5 }}>{a.actorName || '系统'}</td>
                               <td style={{ color: 'var(--ink-2)', wordBreak: 'break-word' }}>{a.detail || '—'}</td>
@@ -599,7 +599,7 @@ export function HostsView({
                       </div>
                     </div>
                     <div>
-                      <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+                      <button type="submit" className="btn btn-violet btn-sm" disabled={saving}>
                         {saving ? '保存中…' : '保存设备设置'}
                       </button>
                     </div>

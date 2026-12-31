@@ -313,7 +313,7 @@ export function WorkView({
             </button>
           ))}
         </div>
-        <button className="btn btn-primary" onClick={() => create(kind)}>
+        <button className="btn btn-violet" onClick={() => create(kind)}>
           ＋ 新建{names[kind]}
         </button>
       </header>
@@ -737,7 +737,7 @@ export function WorkView({
                       </div>
                     </>
                   )}
-                  <button disabled={busy} className="btn btn-primary">
+                  <button disabled={busy} className="btn btn-violet">
                     保存{names[v.kind]}
                   </button>
                 </form>
@@ -802,7 +802,7 @@ export function WorkView({
                     <p>
                       工作流　
                       {v.steps.map((x, i) => (
-                        <span key={i} className={'tag ' + (v.stage === i ? 'tag-brand' : '')}>
+                        <span key={i} className={'pill ' + (v.stage === i ? 'tag-accent' : '')}>
                           {i + 1} · {em(x)?.name || x}
                         </span>
                       ))}
@@ -947,7 +947,7 @@ export function WorkView({
                       {canEdit && !v.archived && (
                         <div className="work-tabs">
                           <button
-                            className="btn btn-primary"
+                            className="btn btn-violet"
                             disabled={!em(v.employee) || busy}
                             onClick={async () => {
                               try {
@@ -985,7 +985,7 @@ export function WorkView({
                             change={choose}
                           />
                           <button
-                            className="btn btn-primary"
+                            className="btn btn-violet"
                             disabled={busy}
                             onClick={() => act('start', { selection })}
                           >
@@ -1151,7 +1151,7 @@ export function WorkView({
                         onChange={(e) => type(e.target.value)}
                       />
                       <button
-                        className="btn btn-primary"
+                        className="btn btn-violet"
                         disabled={!text.trim() || busy}
                         onClick={() =>
                           act('comment', { text, commentId: reply, mention, proposed: proposal, line })

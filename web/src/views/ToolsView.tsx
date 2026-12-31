@@ -210,7 +210,7 @@ export function ToolsView({
                   <pre style={{ whiteSpace: 'pre-wrap' }}>{diff(original, body)}</pre>
                 </details>
               )}
-              <button disabled={working} className="btn btn-primary">
+              <button disabled={working} className="btn btn-violet">
                 导入并等待授权
               </button>
             </form>
@@ -220,7 +220,7 @@ export function ToolsView({
               <span className="panel-card-t">
                 外部 MCP 服务目录 · 仅探测工具列表（{connectors.length} 个）
               </span>
-              <button className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}>
+              <button className="btn btn-violet btn-sm" onClick={() => setAddOpen(true)}>
                 + 新增连接器
               </button>
             </div>
@@ -256,7 +256,7 @@ export function ToolsView({
                       {(c.tools || []).join(', ') || '—'}
                     </td>
                     <td>
-                      <span className={`tag ${c.enabled ? 'tag-ok' : 'tag-lock'}`}>
+                      <span className={`pill ${c.enabled ? 'tag-ok' : 'tag-lock'}`}>
                         {c.enabled ? c.qps || '已启用' : '已停用'}
                       </span>
                     </td>
@@ -314,7 +314,7 @@ export function ToolsView({
                 <button className="btn" onClick={() => setAddOpen(false)}>
                   取消
                 </button>
-                <button className="btn btn-primary" onClick={createConn}>
+                <button className="btn btn-violet" onClick={createConn}>
                   保存
                 </button>
               </div>
@@ -352,7 +352,7 @@ export function ToolsView({
                     {r.pattern}
                   </td>
                   <td>
-                    <span className="tag tag-brand mono">{r.replacement}</span>
+                    <span className="tag tag-accent mono">{r.replacement}</span>
                   </td>
                   <td className="mono">{r.hitsToday}</td>
                   <td style={{ textAlign: 'right' }}>
@@ -367,7 +367,7 @@ export function ToolsView({
         <div className="panel-card">
           <div className="panel-card-hd">
             <span className="panel-card-t">测试脱敏规则</span>
-            <span className="tag tag-brand">命中 {redactRes.totalHits} 处敏感信息</span>
+            <span className="tag tag-accent">命中 {redactRes.totalHits} 处敏感信息</span>
           </div>
           <div className="panel-card-bd">
             <div className="grid-2">

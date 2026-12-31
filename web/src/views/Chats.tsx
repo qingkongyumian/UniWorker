@@ -178,7 +178,7 @@ export function Chats({ employees, toast }: { employees: Employee[]; toast: (s: 
               placeholder="输入私聊消息"
               onChange={(e) => edit(e.target.value)}
             />
-            <button disabled={busy || !text.trim()} className="btn btn-primary" onClick={() => act('send')}>
+            <button disabled={busy || !text.trim()} className="btn btn-violet" onClick={() => act('send')}>
               {busy ? '处理中…' : '发送私聊'}
             </button>
           </>

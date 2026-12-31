@@ -363,7 +363,7 @@ export function Operations({ page, user, tasks, employees, hosts, toast, open, w
               )}
             </>
           )}
-          <button disabled={busy} className="btn btn-primary">
+          <button disabled={busy} className="btn btn-violet">
             保存并启用
           </button>
         </form>

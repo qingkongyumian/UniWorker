@@ -116,7 +116,7 @@ export function Staff({
                 />
               </label>
               <div className="work-tabs">
-                <button disabled={busy} className="btn btn-primary">
+                <button disabled={busy} className="btn btn-violet">
                   保存为新版本
                 </button>
                 <button type="button" disabled={busy} className="btn" onClick={() => act('copy', id)}>

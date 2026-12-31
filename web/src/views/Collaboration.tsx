@@ -433,7 +433,7 @@ export function Inbox({ tasks, open }: { tasks: Task[]; open: (id: string) => vo
       {!tasks.length && <p>暂无待办。</p>}
       {tasks.map((t) => (
         <div className="uw-row" key={t.id}>
-          <span className={'tag ' + taskStatusMeta(t.status).cls}>{taskStatusMeta(t.status).l}</span>
+          <span className={'pill ' + taskStatusMeta(t.status).cls}>{taskStatusMeta(t.status).l}</span>
           <div>
             <h3>
               {t.unread ? '● ' : ''}
@@ -935,7 +935,7 @@ export function Thread({
           />
           <footer>
             <small>{retry ? '新一轮会重新执行，先核对已完成的操作。' : '自动携带原始目标和近期对话'}</small>
-            <button className="btn btn-primary" disabled={busy || (!retry && !text.trim())} onClick={send}>
+            <button className="btn btn-violet" disabled={busy || (!retry && !text.trim())} onClick={send}>
               {retry ? '确认并重试' : '发送并继续'}
             </button>
           </footer>
@@ -1097,7 +1097,7 @@ export function Members({ self, toast }: { self: string; toast: Toast }) {
           autoComplete="new-password"
           placeholder="初始密码，至少 12 位"
         />
-        <button className="btn btn-primary" disabled={!window.isSecureContext}>
+        <button className="btn btn-violet" disabled={!window.isSecureContext}>
           {window.isSecureContext ? '创建用户' : '需通过 HTTPS 或本机访问'}
         </button>
       </form>
@@ -1378,7 +1378,7 @@ export function Channels({ employees, toast }: { employees: Employee[]; toast: T
             ))}
           </select>
         </label>
-        <button className="btn btn-primary" disabled={!employees.length}>
+        <button className="btn btn-violet" disabled={!employees.length}>
           保存草稿
         </button>
       </form>

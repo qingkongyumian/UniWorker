@@ -113,7 +113,7 @@ export function TasksView({
         <div style={{ maxWidth: 440, margin: '90px auto', textAlign: 'center' }}>
           <h3>{factory.name} 暂无任务</h3>
           <p style={{ color: 'var(--ink-2)' }}>从工牌大厅选一位数字员工派发首个任务。</p>
-          <button className="btn btn-primary" onClick={onNewTask}>
+          <button className="btn btn-violet" onClick={onNewTask}>
             + 派发任务
           </button>
         </div>
@@ -437,7 +437,7 @@ export function TasksView({
                     <span className="mono" style={{ fontSize: 12, color: 'var(--ink-3)' }}>
                       {cur.id}
                     </span>
-                    <span className={`tag ${tm.cls}`}>{tm.l}</span>
+                    <span className={`pill ${tm.cls}`}>{tm.l}</span>
                   </div>
                   <button className="btn btn-sm" onClick={() => markThread(cur.id, 'pinned')}>
                     {prefs[cur.id] === 'pinned' ? '取消固定' : '固定对话'}
@@ -468,7 +468,7 @@ export function TasksView({
                     </button>
                   )}
                   {cur.status === 'waiting_approval' && (
-                    <button className="btn btn-primary btn-sm" onClick={onOpenApprovals}>
+                    <button className="btn btn-violet btn-sm" onClick={onOpenApprovals}>
                       前往审批中心 →
                     </button>
                   )}
