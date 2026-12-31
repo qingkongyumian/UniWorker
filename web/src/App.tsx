@@ -23,6 +23,7 @@ import { RunsView } from './views/RunsView';
 import { IdentityView } from './views/IdentityView';
 import { AgentsView } from './views/AgentsView';
 import { MembersRoles } from './views/MembersRoles';
+import { Copilot } from './views/Copilot';
 import { SkillsView } from './views/SkillsView';
 import type { AppSettings, BrandingConfig, Employee } from './lib/types';
 import { DataTable, ErrorBoundary, Seg, Status, useToast, type Column } from './components/ui';
@@ -854,54 +855,26 @@ export default function App() {
       <button
         className="ai-orb"
         onClick={() => float(!floating)}
-        aria-label="快速对话"
-        title="快速对话（Alt+J）"
+        aria-label="AI 助手"
+        title="AI 助手（Alt+J）"
       >
         <Sparkles size={18} />
+        {pending.length + reviews.length > 0 && (
+          <span className="ai-orb-badge">{pending.length + reviews.length}</span>
+        )}
       </button>
-      {floating && (
-        <aside className="quick-chat uw-card">
-          <div className="work-tabs">
-            <button
-              className="btn"
-              onClick={() => {
-                float(false);
-                newTask();
-              }}
-            >
-              新对话
-            </button>
-            <button className="btn" onClick={() => float(false)}>
-              收起对话
-            </button>
-          </div>
-          {quickTask && (
-            <>
-              <select
-                aria-label="对话"
-                className="input"
-                value={quickTask.id}
-                onChange={(e) => pick(e.target.value)}
-              >
-                {own.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-              </select>
-              <Thread
-                key={quickTask.id}
-                t={quickTask}
-                emp={employees.find((e) => e.id === quickTask.employeeId)}
-                owner
-                hosts={runners}
-                reload={reload}
-                toast={toast}
-              />
-            </>
-          )}
-        </aside>
-      )}
+      <Copilot
+        open={floating}
+        onClose={() => float(false)}
+        employees={employees}
+        toast={toast}
+        onOpenTask={(id) => {
+          setTask(id);
+          setMode('workbench');
+          go('tasks');
+          float(false);
+        }}
+      />
       <main className="main">
         <header className="topbar">
           <div className="crumbs">
