@@ -47,12 +47,22 @@ func (s *Store) Selection(ctx context.Context, id string) (string, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
-	return raw, err
+	if err != nil {
+		return "", err
+	}
+	if IdentityRefsEnabled() {
+		raw = s.selectionFromUIDs(ctx, raw)
+	}
+	return raw, nil
 }
 
 // SaveTaskSelection replaces the stored execution selection (agent, model, host, skills, tools).
 func (s *Store) SaveTaskSelection(ctx context.Context, taskID, selection string) error {
-	_, err := s.exec(ctx, "INSERT INTO task_resources(task_id,selection) VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET selection=excluded.selection", taskID, selection)
+	stored := selection
+	if IdentityRefsEnabled() {
+		stored = s.selectionToUIDs(ctx, selection)
+	}
+	_, err := s.exec(ctx, "INSERT INTO task_resources(task_id,selection) VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET selection=excluded.selection", taskID, stored)
 	return err
 }
 
@@ -87,7 +97,11 @@ func (s *Store) BeginTurn(ctx context.Context, t *Task, run, model, checkpoint, 
 	if err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, s.q("INSERT INTO task_resources(task_id,selection) VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET selection=excluded.selection"), t.ID, selection)
+	stored := selection
+	if IdentityRefsEnabled() {
+		stored = s.selectionToUIDs(ctx, selection)
+	}
+	_, err = tx.ExecContext(ctx, s.q("INSERT INTO task_resources(task_id,selection) VALUES(?,?) ON CONFLICT(task_id) DO UPDATE SET selection=excluded.selection"), t.ID, stored)
 	if err != nil {
 		return err
 	}
@@ -307,10 +321,17 @@ func (s *Store) TaskOwner(ctx context.Context, id string) (string, error) {
 }
 
 func (s *Store) RecordRunContext(ctx context.Context, task, run, selection, goal string) error {
-	_, err := s.exec(ctx, "INSERT INTO run_contexts(run_id,task_id,selection,goal) VALUES(?,?,?,?)", run, task, selection, goal)
+	stored := selection
+	if IdentityRefsEnabled() {
+		stored = s.selectionToUIDs(ctx, selection)
+	}
+	_, err := s.exec(ctx, "INSERT INTO run_contexts(run_id,task_id,selection,goal) VALUES(?,?,?,?)", run, task, stored, goal)
 	return err
 }
 func (s *Store) RunContext(ctx context.Context, task, run string) (selection, goal, output string, err error) {
 	err = s.queryRow(ctx, `SELECT c.selection,c.goal,COALESCE((SELECT body FROM task_messages WHERE task_id=c.task_id AND run_id=c.run_id AND speaker='assistant' ORDER BY seq DESC LIMIT 1),'') FROM run_contexts c WHERE c.task_id=? AND c.run_id=?`, task, run).Scan(&selection, &goal, &output)
+	if err == nil && IdentityRefsEnabled() {
+		selection = s.selectionFromUIDs(ctx, selection)
+	}
 	return
 }

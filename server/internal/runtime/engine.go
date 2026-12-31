@@ -458,7 +458,11 @@ func (e *Engine) executeEinoRun(ctx context.Context, task *db.Task, emp *db.Empl
 		for _, name := range sel.Tools {
 			scoped.ToolsAllowlist = append(scoped.ToolsAllowlist, db.ToolPolicy{Name: name})
 		}
-		tools = append(tools, BuildEdgeTools(runCtx, scopedEdge{e.EdgeMCP, e, emp, sel}, &scoped, requester, sel.Agent == "readonly")...)
+		namer := legacyToolNamer
+		if db.IdentityRefsEnabled() {
+			namer = e.handleToolNamer()
+		}
+		tools = append(tools, BuildEdgeToolsNamed(runCtx, scopedEdge{e.EdgeMCP, e, emp, sel}, &scoped, requester, sel.Agent == "readonly", namer)...)
 	}
 	if ms, _ := e.Store.Messages(ctx, task.ID, 0); len(ms) > 1 {
 		tools = append(tools, e.historyTool(task.ID))

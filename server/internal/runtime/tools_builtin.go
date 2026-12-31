@@ -123,9 +123,32 @@ func matchesAllowlist(emp *db.Employee, info EdgeMCPToolInfo) bool {
 	return false
 }
 
+// ToolNamer produces the function name a model sees for one edge tool.
+type ToolNamer func(ctx context.Context, info EdgeMCPToolInfo, taken map[string]bool) string
+
+// legacyToolNamer names tools after their full grant key (host__mcp__tool) and disambiguates a
+// collision with a stable hash suffix.
+func legacyToolNamer(_ context.Context, info EdgeMCPToolInfo, taken map[string]bool) string {
+	llmName := sanitizeLLMToolName(info.FullName)
+	if taken[llmName] {
+		sum := sha256.Sum256([]byte(info.FullName))
+		prefix := llmName
+		if len(prefix) > 55 {
+			prefix = prefix[:55]
+		}
+		llmName = prefix + "_" + hex.EncodeToString(sum[:4])
+	}
+	return llmName
+}
+
 // BuildEdgeTools wraps online bridged MCP tools (e.g., customer-VPN dbx MCP on developer PC)
 // as native Eino tools so ADK agents can invoke them securely over the E2EE tunnel.
 func BuildEdgeTools(ctx context.Context, caller EdgeMCPCaller, emp *db.Employee, requester auth.Principal, readOnlySubagent bool) []tool.BaseTool {
+	return BuildEdgeToolsNamed(ctx, caller, emp, requester, readOnlySubagent, legacyToolNamer)
+}
+
+// BuildEdgeToolsNamed is BuildEdgeTools with an explicit naming policy.
+func BuildEdgeToolsNamed(ctx context.Context, caller EdgeMCPCaller, emp *db.Employee, requester auth.Principal, readOnlySubagent bool, namer ToolNamer) []tool.BaseTool {
 	if caller == nil {
 		return nil
 	}
@@ -143,15 +166,7 @@ func BuildEdgeTools(ctx context.Context, caller EdgeMCPCaller, emp *db.Employee,
 			continue
 		}
 		ti := info
-		llmName := sanitizeLLMToolName(ti.FullName)
-		if seen[llmName] {
-			sum := sha256.Sum256([]byte(ti.FullName))
-			prefix := llmName
-			if len(prefix) > 55 {
-				prefix = prefix[:55]
-			}
-			llmName = prefix + "_" + hex.EncodeToString(sum[:4])
-		}
+		llmName := namer(ctx, ti, seen)
 		seen[llmName] = true
 		inner := &genericTool{
 			name:        llmName,

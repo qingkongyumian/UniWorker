@@ -74,6 +74,11 @@ func main() {
 	if err := store.BackfillRBAC(ctx); err != nil {
 		slog.Warn("rbac backfill warning", "err", err)
 	}
+	if db.IdentityRefsEnabled() {
+		if err := store.RewriteGrantsToUIDs(ctx); err != nil {
+			slog.Warn("identity refs rewrite warning", "err", err)
+		}
+	}
 	bus := runtime.NewEventBus()
 	engine := runtime.NewEngine(cfg, store, bus)
 	imRouter := channel.NewRouter(store, engine)

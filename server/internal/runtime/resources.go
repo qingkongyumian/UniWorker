@@ -35,9 +35,15 @@ func (e *Engine) Grants(ctx context.Context) (Grants, error) {
 		return nil, err
 	}
 	if raw != "" {
-		err = json.Unmarshal([]byte(raw), &g)
+		if err = json.Unmarshal([]byte(raw), &g); err != nil {
+			return nil, err
+		}
 	}
-	return g, err
+	if db.IdentityRefsEnabled() {
+		// 双读：授权键无论存 legacy id 还是 uid 都能命中
+		g = Grants(e.Store.ExpandGrantKeys(ctx, g))
+	}
+	return g, nil
 }
 
 func (g Grants) Allows(key, id string) bool {

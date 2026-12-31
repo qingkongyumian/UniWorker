@@ -434,3 +434,12 @@ func (s *Store) pathForm(ctx context.Context, workspace string, ident *Identity)
 	ref := uwrn.Ref{Workspace: workspace, Path: segs, Type: ident.Type, Version: ident.Version}
 	return ref.PathForm()
 }
+
+// MCPIdentity resolves the identity of an MCP server by the host it runs on and its name.
+func (s *Store) MCPIdentity(ctx context.Context, runnerID, mcpName string) (*Identity, error) {
+	var id string
+	if err := s.queryRow(ctx, `SELECT id FROM runner_mcp_servers WHERE runner_id=? AND mcp_name=?`, runnerID, mcpName).Scan(&id); err != nil {
+		return nil, err
+	}
+	return s.IdentityOf(ctx, uwrn.MCP, id)
+}
