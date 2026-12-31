@@ -230,26 +230,20 @@ func (e *Engine) CancelTask(ctx context.Context, taskID string, actor auth.Princ
 	return e.Store.GetTask(ctx, taskID)
 }
 
-// memoryCap bounds how much of an employee's memory.md reaches the model.
-const memoryCap = 8000
-
 // loadMemoryPrompt reads the employee's own memory.md: durable notes that survive across runs.
 // Layout: <employeesDir>/<employee id>/memory.md
 func loadMemoryPrompt(employeesDir, id string) string {
-	if employeesDir == "" {
+	path, ok := MemoryPath(employeesDir, id)
+	if !ok {
 		return ""
 	}
-	name := strings.TrimSpace(id)
-	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\\") {
-		return ""
-	}
-	raw, err := os.ReadFile(filepath.Join(employeesDir, name, "memory.md"))
+	raw, err := os.ReadFile(path)
 	if err != nil || len(raw) == 0 {
 		return ""
 	}
 	text := strings.TrimSpace(string(raw))
-	if len(text) > memoryCap {
-		text = text[:memoryCap] + "\n...[truncated]"
+	if len(text) > MemoryCap {
+		text = text[:MemoryCap] + "\n...[truncated]"
 	}
 	return text
 }

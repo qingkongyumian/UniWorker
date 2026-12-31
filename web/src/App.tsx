@@ -395,6 +395,25 @@ export default function App() {
   const [ackPw, setAckPw] = useState(false);
   const [mode, setMode] = useState<'workbench' | 'board'>('workbench');
   const [staffView, setStaffView] = useState<'stage' | 'gallery' | 'directory'>('stage');
+  const [memBody, setMemBody] = useState('');
+  const [memBytes, setMemBytes] = useState(0);
+  const [memBusy, setMemBusy] = useState(false);
+  useEffect(() => {
+    if (modal !== 'profile' || !emp) return;
+    let active = true;
+    api
+      .memory(emp)
+      .then((v) => {
+        if (active) {
+          setMemBody(v.body);
+          setMemBytes(v.bytes);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [modal, emp]);
   const [err, error] = useState('');
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
@@ -693,6 +712,23 @@ export default function App() {
     setEmp(id);
     open('profile');
   };
+  const memSize = new TextEncoder().encode(memBody).length;
+  const memOver = memSize > 8000;
+
+  async function saveMemory() {
+    if (!emp) return;
+    setMemBusy(true);
+    try {
+      const r = await api.saveMemory(emp, memBody);
+      setMemBytes(r.bytes);
+      toast(`已保存记忆（${r.bytes} 字节）`);
+    } catch (e: any) {
+      toast(e.message);
+    } finally {
+      setMemBusy(false);
+    }
+  }
+
   const staffColumns: Column<Employee>[] = [
     { key: 'badge', header: '工牌号', render: (e) => <code className="mono">{e.badge}</code> },
     { key: 'name', header: '姓名', render: (e) => e.name },
@@ -1318,6 +1354,30 @@ export default function App() {
                   <p>暂无修订记录</p>
                 )}
               </details>
+              <div className="mem-editor">
+                <div className="mem-hd">
+                  <b>员工记忆</b>
+                  <span className={memOver ? 'mem-over' : undefined}>
+                    {memSize} / 8000 字节{memBytes ? `（已存 ${memBytes}）` : ''}
+                  </span>
+                </div>
+                <textarea
+                  className="textarea"
+                  rows={8}
+                  value={memBody}
+                  readOnly={!admin}
+                  onChange={(e) => setMemBody(e.target.value)}
+                  placeholder="执行时注入的长期记忆：口径约定、常用表名、注意事项…"
+                />
+                <div className="mem-ft">
+                  <small>记忆在每次执行时读盘注入，不入库、不进配置快照。</small>
+                  {admin && (
+                    <button className="btn btn-sm" disabled={memBusy || memOver} onClick={saveMemory}>
+                      {memBusy ? '保存中…' : '保存记忆'}
+                    </button>
+                  )}
+                </div>
+              </div>
               <button
                 className="btn btn-violet"
                 onClick={() => {

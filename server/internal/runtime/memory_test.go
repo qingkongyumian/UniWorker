@@ -39,9 +39,9 @@ func TestLoadMemoryPrompt(t *testing.T) {
 		t.Fatalf("path traversal must be rejected, got %q", got)
 	}
 
-	writeMemory(t, dir, "se-001", strings.Repeat("记", memoryCap+500))
+	writeMemory(t, dir, "se-001", strings.Repeat("记", MemoryCap+500))
 	got := loadMemoryPrompt(dir, "se-001")
-	if len(got) > memoryCap+len("\n...[truncated]") {
+	if len(got) > MemoryCap+len("\n...[truncated]") {
 		t.Fatalf("memory not capped: %d bytes", len(got))
 	}
 	if !strings.HasSuffix(got, "[truncated]") {
@@ -72,5 +72,56 @@ func TestEmployeeInstructionIncludesMemory(t *testing.T) {
 	}
 	if strings.Contains(got, "员工记忆") {
 		t.Fatalf("instruction must not mention memory when there is none: %s", got)
+	}
+}
+
+func TestMemoryPathRejectsTraversal(t *testing.T) {
+	dir := t.TempDir()
+	for _, id := range []string{"", ".", "..", "../se-001", "a/b", `a\b`, " se-001/../x "} {
+		if _, ok := MemoryPath(dir, id); ok {
+			t.Fatalf("id %q must be rejected", id)
+		}
+	}
+	if _, ok := MemoryPath("", "se-001"); ok {
+		t.Fatal("empty employees dir must be rejected")
+	}
+	if p, ok := MemoryPath(dir, "se-001"); !ok || p != filepath.Join(dir, "se-001", "memory.md") {
+		t.Fatalf("valid id must resolve inside the dir, got %q %v", p, ok)
+	}
+}
+
+func TestReadWriteMemory(t *testing.T) {
+	dir := t.TempDir()
+	if body, err := ReadMemory(dir, "se-001"); err != nil || body != "" {
+		t.Fatalf("missing memory must read as empty: %q %v", body, err)
+	}
+
+	const first = "- 口径排除测试单"
+	n, err := WriteMemory(dir, "se-001", first)
+	if err != nil || n != len(first) {
+		t.Fatalf("write failed: %d %v", n, err)
+	}
+	if body, err := ReadMemory(dir, "se-001"); err != nil || body != first {
+		t.Fatalf("read after write mismatch: %q %v", body, err)
+	}
+
+	if _, err = WriteMemory(dir, "se-001", "新内容"); err != nil {
+		t.Fatal(err)
+	}
+	if body, _ := ReadMemory(dir, "se-001"); body != "新内容" {
+		t.Fatalf("overwrite failed: %q", body)
+	}
+
+	if _, err = WriteMemory(dir, "se-001", strings.Repeat("记", MemoryCap+1)); err == nil {
+		t.Fatal("oversized memory must be rejected")
+	}
+	if _, err = WriteMemory(dir, "se-001", "bad\x00byte"); err == nil {
+		t.Fatal("NUL byte must be rejected")
+	}
+	if _, err = WriteMemory(dir, "se-001", string([]byte{0xff, 0xfe})); err == nil {
+		t.Fatal("invalid UTF-8 must be rejected")
+	}
+	if body, _ := ReadMemory(dir, "se-001"); body != "新内容" {
+		t.Fatalf("rejected write must not clobber existing memory: %q", body)
 	}
 }

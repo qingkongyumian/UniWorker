@@ -190,6 +190,8 @@ func (s *Server) Router() http.Handler {
 		api.With(s.requireRole("admin")).Post("/employees/{id}/claim", s.handleClaimEmployee)
 		api.With(s.requireRole("admin")).Put("/employees/{id}/spec", s.handleSaveSpec)
 		api.With(s.employeeAccess).Get("/employees/{id}/revisions", s.handleListRevisions)
+		api.With(s.employeeAccess).Get("/employees/{id}/memory", s.handleGetMemory)
+		api.With(s.requireRole("admin")).Put("/employees/{id}/memory", s.handlePutMemory)
 
 		// Tasks & live SSE
 		api.Get("/tasks", s.handleListTasks)

@@ -203,6 +203,13 @@ export const api = {
     }),
   listEmployees: () => req<Employee[]>('/api/v1/employees'),
   getEmployee: (id: string) => req<Employee>(`/api/v1/employees/${encodeURIComponent(id)}`),
+  memory: (id: string) =>
+    req<{ body: string; bytes: number }>('/api/v1/employees/' + encodeURIComponent(id) + '/memory'),
+  saveMemory: (id: string, body: string) =>
+    req<{ bytes: number }>('/api/v1/employees/' + encodeURIComponent(id) + '/memory', {
+      method: 'PUT',
+      body: JSON.stringify({ body }),
+    }),
   createEmployee: (payload: {
     name: string;
     category: string;
