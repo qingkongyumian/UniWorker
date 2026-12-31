@@ -288,3 +288,10 @@ func (s *Store) SetServerAgentArchived(ctx context.Context, id string, archived 
 	}
 	return nil
 }
+
+// SetTaskProject records which project a task belongs to, so the "指定项目" data scope and the
+// project page can see tasks created from a planning proposal.
+func (s *Store) SetTaskProject(ctx context.Context, taskID, projectID string) error {
+	_, err := s.exec(ctx, `UPDATE tasks SET project_id=? WHERE id=?`, projectID, taskID)
+	return err
+}

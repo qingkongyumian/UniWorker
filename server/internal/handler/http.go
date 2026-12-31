@@ -159,6 +159,7 @@ func (s *Server) Router() http.Handler {
 		api.With(s.capability("analytics")).Get("/analytics", s.analytics)
 		api.With(s.capability("search")).Get("/search", s.search)
 		api.With(s.capability("work")).Post("/work", s.work)
+		api.With(s.capability("work")).Post("/work/{id}/plan", s.handleProjectPlan)
 		api.Get("/work/{id}/history", s.work)
 		api.Get("/work/{id}/files", s.workFiles)
 		api.With(s.capability("work")).Post("/work/{id}/files", s.workFiles)
@@ -626,6 +627,7 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		EmployeeID string            `json:"employeeId"`
 		Title      string            `json:"title"`
 		Prompt     string            `json:"prompt"`
+		ProjectID  string            `json:"projectId"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeErr(w, http.StatusBadRequest, "invalid json")
@@ -656,6 +658,9 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
+	}
+	if body.ProjectID != "" && task != nil {
+		_ = s.Store.SetTaskProject(r.Context(), task.ID, body.ProjectID)
 	}
 	writeJSON(w, http.StatusCreated, task)
 }

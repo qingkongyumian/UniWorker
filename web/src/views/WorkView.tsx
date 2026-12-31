@@ -3,7 +3,7 @@ import { Transfers } from './Transfers';
 import { Attachments } from './Attachments';
 import { Gantt, IssueTable } from './IssueViews';
 import { useEffect, useState } from 'react';
-import type { Work, WorkKind, Employee, Task, Principal, Catalog, Plan, RunnerNode } from '../lib/types';
+import type { Work, WorkKind, Employee, Task, Principal, Catalog, Plan, Proposal, RunnerNode } from '../lib/types';
 import { api } from '../lib/api';
 import { taskStatusMeta } from '../lib/ui';
 import { KpiGrid, Status } from '../components/ui';
@@ -96,6 +96,11 @@ export function WorkView({
     [cat, catalog] = useState<Catalog>(),
     [selection, choose] = useState<Plan>(),
     [sort, order] = useState('最近更新');
+  const [planText, setPlanText] = useState('');
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planByProject, setPlanByProject] = useState<Record<string, Proposal[]>>({});
+  const [createdByProject, setCreatedByProject] = useState<Record<string, Record<string, string>>>({});
+  const [planEmp, setPlanEmp] = useState<Record<string, string>>({});
   const key = 'uw-view-' + user.userId;
   const [saved, save] = useState<
     Record<string, { kind: WorkKind; project: string; q: string; state: string; mode: string; sort: string }>
@@ -289,6 +294,34 @@ export function WorkView({
     );
   }
   const v = item;
+  async function runPlan() {
+    if (!v) return;
+    setPlanBusy(true);
+    try {
+      const res = await api.planProject(v.id, planText);
+      setPlanByProject((prev) => ({ ...prev, [v.id]: res.proposals || [] }));
+      setPlanText('');
+    } catch (e: any) {
+      toast(e.message);
+    } finally {
+      setPlanBusy(false);
+    }
+  }
+
+  async function adoptProposal(p: Proposal) {
+    if (!v) return;
+    const employeeId = planEmp[p.id];
+    if (!employeeId) return;
+    try {
+      const task = await api.createTask(employeeId, p.title, p.body, undefined, v.id);
+      setCreatedByProject((prev) => ({ ...prev, [v.id]: { ...(prev[v.id] || {}), [p.id]: task.id } }));
+      toast(`已创建任务 ${task.id}`);
+      await load();
+    } catch (e: any) {
+      toast(e.message);
+    }
+  }
+
   const projectHead =
     v && v.kind === 'project' && v.id
       ? (() => {
@@ -531,6 +564,63 @@ export function WorkView({
               </div>
               {projectHead}
             </div>
+            <div className="proj-plan">
+              <h3>主管规划</h3>
+              <p className="proj-plan-hint">描述阶段目标，主管 Agent 会拆解成任务建议；确认后一键创建到当前项目。</p>
+              <div className="proj-plan-row">
+                <input
+                  className="input"
+                  value={planText}
+                  onChange={(e) => setPlanText(e.target.value)}
+                  placeholder="例如：把订单对账自动化"
+                />
+                <button className="btn btn-violet" disabled={planBusy || !planText.trim()} onClick={runPlan}>
+                  {planBusy ? '拆解中…' : '拆解'}
+                </button>
+              </div>
+              {(planByProject[v.id] || []).length > 0 && (
+                <div className="proj-proposals">
+                  {(planByProject[v.id] || []).map((p) => {
+                    const created = (createdByProject[v.id] || {})[p.id];
+                    return (
+                      <div key={p.id} className="proj-prop">
+                        <div className="proj-prop-hd">
+                          <b>{p.title}</b>
+                          <Status tone={p.priority === '高' ? 'wait' : 'muted'}>{p.priority}</Status>
+                          {created && <Status tone="ok">已创建 {created}</Status>}
+                        </div>
+                        {p.body && <p>{p.body}</p>}
+                        {!created && (
+                          <div className="proj-prop-ft">
+                            <select
+                              className="select select-sm"
+                              value={planEmp[p.id] || p.employeeId || ''}
+                              onChange={(e) => setPlanEmp({ ...planEmp, [p.id]: e.target.value })}
+                              aria-label="执行员工"
+                            >
+                              <option value="">选择执行员工</option>
+                              {employees.map((e) => (
+                                <option key={e.id} value={e.id}>
+                                  {e.badge} · {e.name}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              className="btn btn-sm"
+                              disabled={!(planEmp[p.id] || p.employeeId)}
+                              onClick={() => adoptProposal(p)}
+                            >
+                              创建任务
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <div className="proj-lanes">
               {['待处理', '进行中', '待验收', '已完成'].map((st) => {
                 const list = items.filter(

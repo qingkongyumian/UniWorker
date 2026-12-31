@@ -48,6 +48,7 @@ import type {
   IMInboxEvent,
   MCPConnector,
   Principal,
+  Proposal,
   RedactionRule,
   RunnerNode,
   Task,
@@ -244,10 +245,15 @@ export const api = {
   // Tasks & Artifacts
   listTasks: () => req<Task[]>('/api/v1/tasks'),
   getTask: (id: string) => req<Task>(`/api/v1/tasks/${encodeURIComponent(id)}`),
-  createTask: (employeeId: string, title: string, prompt: string, selection?: Plan) =>
+  createTask: (employeeId: string, title: string, prompt: string, selection?: Plan, projectId?: string) =>
     req<Task>('/api/v1/tasks', {
       method: 'POST',
-      body: JSON.stringify({ employeeId, title, prompt, selection }),
+      body: JSON.stringify({ employeeId, title, prompt, selection, projectId }),
+    }),
+  planProject: (id: string, text: string) =>
+    req<{ proposals: Proposal[] }>('/api/v1/work/' + encodeURIComponent(id) + '/plan', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
     }),
   handoffTask: (id: string, note = '人工接管处理') =>
     req<Task>(`/api/v1/tasks/${encodeURIComponent(id)}/handoff`, {

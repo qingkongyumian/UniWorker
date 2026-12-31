@@ -835,6 +835,17 @@
   .dlg-body .mem-ft small { font-size: 12px; color: var(--quiet); }
   .dlg-body .rev-yaml { margin: 6px 0 0; font-size: 11.5px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; }
 
+  .proj-page .proj-plan { border: 1px solid var(--edge); border-radius: 12px; background: #ffffff; padding: 14px 16px; margin-bottom: 14px; }
+  .proj-page .proj-plan h3 { margin: 0 0 4px; font-size: 13px; }
+  .proj-page .proj-plan-hint { margin: 0 0 10px; font-size: 12px; color: var(--quiet); }
+  .proj-page .proj-plan-row { display: flex; align-items: center; gap: 10px; }
+  .proj-page .proj-proposals { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .proj-page .proj-prop { border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; }
+  .proj-page .proj-prop-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .proj-page .proj-prop p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); white-space: pre-wrap; }
+  .proj-page .proj-prop-ft { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .proj-page .proj-prop-ft .select { width: auto; min-width: 180px; }
+
   .work-proj { display: flex; flex-direction: column; gap: 10px; }
   .work-proj .kpi-grid { margin: 0; }
   .work-proj-bar { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }

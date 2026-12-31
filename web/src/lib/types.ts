@@ -742,3 +742,13 @@ export interface RbacMenus {
   levels: string[][];
   scopes: string[][];
 }
+
+/* ---------- 主管规划 ---------- */
+
+export interface Proposal {
+  id: string;
+  title: string;
+  body: string;
+  priority: string;
+  employeeId: string;
+}
