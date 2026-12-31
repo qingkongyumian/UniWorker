@@ -179,6 +179,13 @@ export const api = {
     ),
   importProfile: (data: object) =>
     req<{ name: string }>('/api/v1/resources/profiles', { method: 'POST', body: JSON.stringify(data) }),
+  archivedProfiles: (kind: string) =>
+    req<{ names: string[] }>('/api/v1/resources/profiles/archived?kind=' + encodeURIComponent(kind)),
+  // 名称里的冒号（import:xxx）是合法路径段，不做百分号编码：chi 会按 RawPath 路由，编码后参数会带 %3A
+  archiveProfile: (kind: string, name: string) =>
+    req<{ status: string }>(`/api/v1/resources/profiles/${kind}/${name}/archive`, { method: 'POST' }),
+  restoreProfile: (kind: string, name: string) =>
+    req<{ status: string }>(`/api/v1/resources/profiles/${kind}/${name}/restore`, { method: 'POST' }),
   resources: () => req<Catalog>('/api/v1/resources'),
   grant: (key: string, ids: string[]) =>
     req<Catalog['grants']>('/api/v1/resources', { method: 'PUT', body: JSON.stringify({ key, ids }) }),
