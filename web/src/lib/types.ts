@@ -654,3 +654,56 @@ export interface DuplicateGroup {
   level: string;
   members: string[];
 }
+
+/* ---------- Agent 矩阵与服务端本机 Agent ---------- */
+
+export interface RunnerAgentInstance {
+  id: string;
+  runnerId: string;
+  agentKey: string;
+  name: string;
+  handle: string;
+  version: string;
+  latestVersion: string;
+  cmd: string;
+  model: string;
+  status: string;
+  enabled: boolean;
+  slots: number;
+  activeSlots: number;
+  lastError: string;
+  reportedAt: string;
+  archivedAt?: string;
+}
+
+export interface AgentMatrixRow {
+  runnerId: string;
+  runnerName: string;
+  networkZone: string;
+  status: string;
+  instances: RunnerAgentInstance[];
+}
+
+export interface AgentCatalogEntry {
+  agentKey: string;
+  name: string;
+  latestVersion: string;
+  installHint: string;
+}
+
+export interface ServerAgent {
+  id: string;
+  name: string;
+  binary: string;
+  version: string;
+  path: string;
+  kind: string;
+  credentialMode: string;
+  providerId: string;
+  sandboxDir: string;
+  slots: number;
+  activeSlots: number;
+  enabled: boolean;
+  createdAt: string;
+  archivedAt?: string;
+}

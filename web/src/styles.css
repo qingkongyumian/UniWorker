@@ -633,6 +633,41 @@
   /* MCP 服务页（作用域限定在 .mcp-page，避免与原型 theme.css 的同名类互相影响） */
   /* 执行记录页（作用域限定在 .runs-page；抽屉内容仍在该节点内） */
   /* 资源标识页（作用域限定在 .identity-page） */
+  /* Agent 矩阵页（作用域限定在 .agents-page） */
+  .agents-page .agents-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .agents-page .agents-chips { border-bottom: 0; padding: 0; }
+  .agents-page .agents-only { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .agents-page .agents-matrix { border: 1px solid var(--edge); border-radius: 12px; background: #ffffff; overflow-x: auto; }
+  .agents-page .agents-matrix-hd, .agents-page .agents-matrix-row { display: grid; grid-template-columns: 160px repeat(auto-fit, minmax(150px, 1fr)); align-items: stretch; }
+  .agents-page .agents-matrix-hd { border-bottom: 1px solid var(--edge); background: #f8f9fc; font-size: 12px; color: var(--quiet); }
+  .agents-page .agents-matrix-hd span, .agents-page .agents-key { padding: 9px 12px; }
+  .agents-page .agents-key { font-size: 12.5px; font-weight: 600; border-right: 1px solid var(--edge); }
+  .agents-page .agents-matrix-row { border-bottom: 1px solid var(--edge); }
+  .agents-page .agents-matrix-row:last-child { border-bottom: 0; }
+  .agents-page .agents-cell { border: 0; border-right: 1px solid var(--edge); background: transparent; padding: 8px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; cursor: pointer; font: inherit; color: inherit; min-height: 56px; }
+  .agents-page .agents-cell:disabled { color: var(--quiet); cursor: default; }
+  .agents-page .agents-cell.filled:hover { background: #f8f9fc; }
+  .agents-page .agents-cell small { font-size: 11px; color: var(--quiet); }
+  .agents-page .agents-drift { color: #9c5813; }
+  .agents-page .agents-section { margin-top: 18px; }
+  .agents-page .agents-section h3 { margin: 0 0 8px; font-size: 13px; }
+  .agents-page .agents-section-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .agents-page .agents-section-hd h3 { margin: 0; }
+  .agents-page .agents-section-hd .btn { margin-left: auto; }
+  .agents-page .agents-catalog { display: flex; flex-direction: column; gap: 8px; }
+  .agents-page .agents-cat { border: 1px solid var(--edge); border-radius: 12px; background: #ffffff; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; }
+  .agents-page .agents-cat.archived { opacity: .65; }
+  .agents-page .agents-cat > div { display: flex; flex-direction: column; gap: 2px; min-width: 160px; }
+  .agents-page .agents-cat code { font-size: 11.5px; color: var(--quiet); }
+  .agents-page .agents-hint { font-size: 12px; color: var(--quiet); }
+  .agents-page .agents-kv { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 6px 12px; font-size: 12.5px; margin-bottom: 14px; }
+  .agents-page .agents-kv > span:nth-child(odd) { color: var(--quiet); }
+  .agents-page .agents-peers { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .agents-page .agents-peers b { font-size: 12px; color: var(--ink-2); }
+  .agents-page .agents-peer { border: 1px solid var(--edge); border-radius: 10px; background: #ffffff; padding: 8px 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+  .agents-page .agents-peer:hover { border-color: var(--accent); }
+  .agents-page .agents-peer small { margin-left: auto; font-size: 11.5px; color: var(--quiet); }
+
   .identity-page .idv-laws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
   .identity-page .idv-laws > div { border: 1px solid var(--edge); border-radius: 12px; background: #ffffff; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
   .identity-page .idv-laws b { font-size: 13px; }

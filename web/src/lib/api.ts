@@ -13,9 +13,11 @@ import type {
   ProbeResult,
   RedactTestResult,
   RunContext,
+  RunnerAgentInstance,
   RunRecord,
   RunnerMCPCallResult,
   SearchHit,
+  ServerAgent,
   SenderMapping,
   TaskExecution,
   ThreadResult,
@@ -35,6 +37,8 @@ import type {
   Employee,
   Factory,
   FactoryMember,
+  AgentCatalogEntry,
+  AgentMatrixRow,
   IMBinding,
   IdentityResolution,
   IdentityRule,
@@ -272,6 +276,26 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ toUser, note }),
     }),
+
+  // Agent inventory & server-side agents
+  agents: () => req<{ hosts: AgentMatrixRow[] }>('/api/v1/agents'),
+  runnerAgents: (id: string) =>
+    req<{ instances: RunnerAgentInstance[] }>('/api/v1/runners/' + encodeURIComponent(id) + '/agents'),
+  agentCatalog: () => req<{ catalog: AgentCatalogEntry[] }>('/api/v1/agents/catalog'),
+  saveAgentCatalog: (e: AgentCatalogEntry) =>
+    req<{ agentKey: string }>('/api/v1/agents/catalog', { method: 'POST', body: JSON.stringify(e) }),
+  serverAgents: () => req<{ agents: ServerAgent[]; keyConfigured: boolean }>('/api/v1/server-agents'),
+  saveServerAgent: (a: ServerAgent) =>
+    req<{ id: string }>('/api/v1/server-agents', { method: 'POST', body: JSON.stringify(a) }),
+  archiveServerAgent: (id: string) =>
+    req<{ id: string }>(`/api/v1/server-agents/${encodeURIComponent(id)}/archive`, { method: 'POST' }),
+  restoreServerAgent: (id: string) =>
+    req<{ id: string }>(`/api/v1/server-agents/${encodeURIComponent(id)}/restore`, { method: 'POST' }),
+  probeServerAgent: (id: string) =>
+    req<{ ok: boolean; path?: string; version?: string; error?: string }>(
+      `/api/v1/server-agents/${encodeURIComponent(id)}/probe`,
+      { method: 'POST' },
+    ),
 
   // Resource identity
   resolveIdentity: (loc: string) =>

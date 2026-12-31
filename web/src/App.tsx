@@ -7,7 +7,7 @@ import { WorkView } from './views/WorkView';
 import { Sessions, Thread, Resources, Inbox, Members, Channels } from './views/Collaboration';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Activity, BarChart3, Blocks, BookOpen, Bot, Fingerprint, Boxes, CalendarClock, Compass, Cpu, FolderKanban, Inbox as InboxIcon, KeyRound, ListChecks,
+  Activity, BarChart3, Blocks, BookOpen, Bot, Fingerprint, Workflow, Boxes, CalendarClock, Compass, Cpu, FolderKanban, Inbox as InboxIcon, KeyRound, ListChecks,
   MessageSquare, Monitor, Palette, Plug, RefreshCw, ScrollText, Search, Shield, ShieldCheck,
   Sparkles, UserCog, Users,
 } from 'lucide-react';
@@ -21,6 +21,7 @@ import { AuditView } from './views/AuditView';
 import { McpView } from './views/McpView';
 import { RunsView } from './views/RunsView';
 import { IdentityView } from './views/IdentityView';
+import { AgentsView } from './views/AgentsView';
 import { SkillsView } from './views/SkillsView';
 import type { AppSettings, BrandingConfig, Employee } from './lib/types';
 import { DataTable, ErrorBoundary, Seg, Status, useToast, type Column } from './components/ui';
@@ -46,6 +47,7 @@ const pages = {
   employees: '数字员工',
   resources: '资源全景',
   mcp: 'MCP 服务',
+  agents: 'Agent',
   runs: '执行记录',
   identity: '资源标识',
   skills: '技能',
@@ -76,6 +78,7 @@ const NAV_ICON: Record<Page, ReactNode> = {
   employees: <Users size={15} />,
   hosts: <Monitor size={15} />,
   mcp: <Blocks size={15} />,
+  agents: <Workflow size={15} />,
   skills: <BookOpen size={15} />,
   resources: <Boxes size={15} />,
   connectors: <Plug size={15} />,
@@ -672,7 +675,7 @@ export default function App() {
   }
   const groups: { title: string; items: Page[] }[] = [
     { title: '协作', items: ['inbox', 'tasks', 'chats', 'runs', 'work', 'plans', 'approvals', 'search', 'analytics'] },
-    { title: '团队与资源', items: ['employees', 'hosts', 'mcp', 'skills', 'resources', 'connectors'] },
+    { title: '团队与资源', items: ['employees', 'hosts', 'agents', 'mcp', 'skills', 'resources', 'connectors'] },
     {
       title: '系统与治理',
       items: ['model', 'channels', 'redact', 'branding', 'members', 'audit', 'identity', 'setup', 'account'],
@@ -997,6 +1000,8 @@ export default function App() {
             onReload={reload}
             onToast={toast}
           />
+        ) : page === 'agents' ? (
+          <AgentsView admin={admin} toast={toast} onOpenHost={() => go('hosts')} />
         ) : page === 'identity' ? (
           <IdentityView toast={toast} />
         ) : page === 'runs' ? (
