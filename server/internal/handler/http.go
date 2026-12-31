@@ -27,6 +27,7 @@ import (
 	"uniworker/internal/db"
 	"uniworker/internal/mcpgateway"
 	"uniworker/internal/runtime"
+	"uniworker/internal/uwrn"
 )
 
 type Server struct {
@@ -576,6 +577,16 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeErr(w, http.StatusBadRequest, "invalid json")
+		return
+	}
+	if id, err := s.resolveID(r, uwrn.Employee, body.EmployeeID); err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	} else {
+		body.EmployeeID = id
+	}
+	if err := s.resolveSelection(r, &body.Selection); err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if body.EmployeeID == "" || strings.TrimSpace(body.Prompt) == "" || len([]rune(body.Prompt)) > 8000 {

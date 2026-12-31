@@ -15,6 +15,7 @@ import (
 	"uniworker/internal/channel"
 	"uniworker/internal/db"
 	"uniworker/internal/runtime"
+	"uniworker/internal/uwrn"
 )
 
 func (s *Server) taskAccess(next http.Handler) http.Handler {
@@ -225,6 +226,12 @@ func (s *Server) channelDraft(w http.ResponseWriter, r *http.Request) {
 	if json.NewDecoder(r.Body).Decode(&b) != nil || !slices.Contains([]string{"feishu", "dingtalk", "wecom"}, b.Channel) || b.Name == "" || b.AppOrBotID == "" {
 		writeErr(w, 400, "请填写渠道、名称和应用 ID")
 		return
+	}
+	if id, err := s.resolveID(r, uwrn.Employee, b.DefaultEmployeeID); err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	} else {
+		b.DefaultEmployeeID = id
 	}
 	if _, err := s.Store.GetEmployee(r.Context(), b.DefaultEmployeeID); err != nil {
 		writeErr(w, 400, "请指定有效员工")

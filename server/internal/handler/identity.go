@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"uniworker/internal/runtime"
 	"uniworker/internal/uwrn"
 )
 
@@ -71,4 +72,46 @@ func (s *Server) handleIdentityDuplicates(w http.ResponseWriter, r *http.Request
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, 200, map[string]any{"groups": groups})
+}
+
+// resolveID accepts a legacy id, a uid, a locator or a short code and returns the legacy id to
+// store. Values that are not locators pass through unchanged, so existing callers keep working;
+// a locator that cannot be resolved — or that points at another type — is an error.
+func (s *Server) resolveID(r *http.Request, t uwrn.Type, raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", nil
+	}
+	isLocator := strings.HasPrefix(raw, "uw:") || strings.HasPrefix(raw, "uw://") || uwrn.ValidUID(raw)
+	res, err := s.Store.ResolveLocator(r.Context(), s.factoryID(r), raw)
+	if err != nil {
+		if isLocator {
+			return "", err
+		}
+		return raw, nil // 还没回填的新资源 id，按 legacy id 原样写入
+	}
+	if res.Type != t {
+		if isLocator {
+			return "", errors.New("定位符指向的是 " + string(res.Type) + "，这里需要 " + string(t))
+		}
+		return raw, nil
+	}
+	return res.ID, nil
+}
+
+// resolveSelection rewrites the addressable parts of a task selection to legacy ids.
+func (s *Server) resolveSelection(r *http.Request, sel *runtime.Selection) error {
+	var err error
+	if sel.Agent, err = s.resolveID(r, uwrn.Agent, sel.Agent); err != nil {
+		return err
+	}
+	if sel.Host, err = s.resolveID(r, uwrn.Host, sel.Host); err != nil {
+		return err
+	}
+	for i, skill := range sel.Skills {
+		if sel.Skills[i], err = s.resolveID(r, uwrn.Skill, skill); err != nil {
+			return err
+		}
+	}
+	return nil
 }
