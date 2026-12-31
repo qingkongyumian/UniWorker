@@ -7,11 +7,13 @@ import type {
   ChatTurn,
   EnrollToken,
   LoginResult,
+  NodeHit,
   Notice,
   PlansResult,
   ProbeResult,
   RedactTestResult,
   RunContext,
+  RunRecord,
   RunnerMCPCallResult,
   SearchHit,
   SenderMapping,
@@ -40,6 +42,7 @@ import type {
   RedactionRule,
   RunnerNode,
   Task,
+  TraceEvent,
 } from './types';
 
 const TOKEN_KEY = 'uniworker_token';
@@ -266,6 +269,21 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ toUser, note }),
     }),
+
+  // Cross-task execution records & node search
+  listRuns: (params: Record<string, string> = {}) =>
+    req<{ runs: RunRecord[] }>('/api/v1/runs?' + new URLSearchParams(params).toString()),
+  getRun: (id: string) =>
+    req<{ run: RunRecord; steps: TraceEvent[]; snapshot: { selection: string; goal: string; output: string } }>(
+      '/api/v1/runs/' + encodeURIComponent(id),
+    ),
+  searchNodes: (params: { q: string; kind?: string; taskId?: string; limit?: number }) => {
+    const sp = new URLSearchParams({ q: params.q });
+    if (params.kind) sp.set('kind', params.kind);
+    if (params.taskId) sp.set('taskId', params.taskId);
+    if (params.limit) sp.set('limit', String(params.limit));
+    return req<{ nodes: NodeHit[] }>('/api/v1/runs/nodes?' + sp.toString());
+  },
 
   // Hosts / Runners
   listRunners: () => req<RunnerNode[]>('/api/v1/runners'),

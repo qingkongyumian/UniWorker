@@ -373,4 +373,9 @@ CREATE TABLE IF NOT EXISTS factory_members (
 	created_at TEXT NOT NULL,
 	PRIMARY KEY(factory_id, user_id)
 );
+
+CREATE INDEX IF NOT EXISTS task_runs_task ON task_runs(task_id);
+CREATE INDEX IF NOT EXISTS task_runs_started ON task_runs(started_at);
+CREATE INDEX IF NOT EXISTS trace_events_task_seq ON trace_events(task_id,seq);
+CREATE INDEX IF NOT EXISTS trace_events_run ON trace_events(run_id);
 `

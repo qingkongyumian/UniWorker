@@ -590,3 +590,33 @@ export interface RedactTestResult {
   totalHits: number;
   ruleCounts: Record<string, number>;
 }
+
+/* ---------- 全局执行记录与节点检索 ---------- */
+
+export interface RunRecord {
+  id: string;
+  taskId: string;
+  taskTitle: string;
+  employeeId: string;
+  attempt: number;
+  status: string;
+  model: string;
+  promptTokens: number;
+  completionTokens: number;
+  startedAt: string;
+  finishedAt: string;
+  errorMsg?: string;
+}
+
+export interface NodeHit {
+  id: string;
+  runId: string;
+  taskId: string;
+  taskTitle: string;
+  seq: number;
+  name: string;
+  kind: string;
+  latencyMs: number;
+  detail: string;
+  createdAt: string;
+}

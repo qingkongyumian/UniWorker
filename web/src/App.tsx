@@ -7,7 +7,7 @@ import { WorkView } from './views/WorkView';
 import { Sessions, Thread, Resources, Inbox, Members, Channels } from './views/Collaboration';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  BarChart3, Blocks, BookOpen, Bot, Boxes, CalendarClock, Compass, Cpu, FolderKanban, Inbox as InboxIcon, KeyRound, ListChecks,
+  Activity, BarChart3, Blocks, BookOpen, Bot, Boxes, CalendarClock, Compass, Cpu, FolderKanban, Inbox as InboxIcon, KeyRound, ListChecks,
   MessageSquare, Monitor, Palette, Plug, RefreshCw, ScrollText, Search, Shield, ShieldCheck,
   Sparkles, UserCog, Users,
 } from 'lucide-react';
@@ -19,6 +19,7 @@ import { TasksView } from './views/TasksView';
 import { ToolsView } from './views/ToolsView';
 import { AuditView } from './views/AuditView';
 import { McpView } from './views/McpView';
+import { RunsView } from './views/RunsView';
 import { SkillsView } from './views/SkillsView';
 import type { AppSettings, BrandingConfig, Employee } from './lib/types';
 import { DataTable, ErrorBoundary, Seg, Status, useToast, type Column } from './components/ui';
@@ -44,6 +45,7 @@ const pages = {
   employees: '数字员工',
   resources: '资源全景',
   mcp: 'MCP 服务',
+  runs: '执行记录',
   skills: '技能',
   hosts: '电脑与本机 MCP',
   connectors: '外部资源',
@@ -60,6 +62,7 @@ type Page = keyof typeof pages;
 
 const NAV_ICON: Record<Page, ReactNode> = {
   inbox: <InboxIcon size={15} />,
+  runs: <Activity size={15} />,
   tasks: <ListChecks size={15} />,
   chats: <MessageSquare size={15} />,
   work: <FolderKanban size={15} />,
@@ -665,7 +668,7 @@ export default function App() {
     );
   }
   const groups: { title: string; items: Page[] }[] = [
-    { title: '协作', items: ['inbox', 'tasks', 'chats', 'work', 'plans', 'approvals', 'search', 'analytics'] },
+    { title: '协作', items: ['inbox', 'tasks', 'chats', 'runs', 'work', 'plans', 'approvals', 'search', 'analytics'] },
     { title: '团队与资源', items: ['employees', 'hosts', 'mcp', 'skills', 'resources', 'connectors'] },
     {
       title: '系统与治理',
@@ -990,6 +993,15 @@ export default function App() {
             tab={page}
             onReload={reload}
             onToast={toast}
+          />
+        ) : page === 'runs' ? (
+          <RunsView
+            toast={toast}
+            onOpenTask={(id) => {
+              setTask(id);
+              setMode('workbench');
+              go('tasks');
+            }}
           />
         ) : page === 'mcp' ? (
           <McpView runners={runners} reload={reload} toast={toast} />
