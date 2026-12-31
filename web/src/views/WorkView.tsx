@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import type { Work, WorkKind, Employee, Task, Principal, Catalog, Plan, RunnerNode } from '../lib/types';
 import { api } from '../lib/api';
 import { taskStatusMeta } from '../lib/ui';
-import { Status } from '../components/ui';
+import { KpiGrid, Status } from '../components/ui';
 import { Picker } from './Collaboration';
 
 const names: Record<WorkKind, string> = {
@@ -464,7 +464,26 @@ export function WorkView({
           <section className="dialog work-dialog">
             <div className="dlg-hdr">
               <h3>
-                {editing ? (v.id ? '编辑' : '新建') : names[v.kind]}{' '}
+                {!editing && v.kind === 'issue' && v.id && (
+                <div className="work-proj-bar">
+                  {v.state === '已暂停' && <Status tone="wait">议题已暂停</Status>}
+                  <button
+                    className="btn btn-sm"
+                    disabled={busy}
+                    onClick={() =>
+                      void act('save', {
+                        item:
+                          v.state === '已暂停'
+                            ? { ...v, state: v.fields?.pausedFrom || '进行中', fields: { ...(v.fields || {}), pausedFrom: '' } }
+                            : { ...v, state: '已暂停', fields: { ...(v.fields || {}), pausedFrom: v.state } },
+                      })
+                    }
+                  >
+                    {v.state === '已暂停' ? '恢复议题' : '暂停议题'}
+                  </button>
+                </div>
+              )}
+              {editing ? (v.id ? '编辑' : '新建') : names[v.kind]}{' '}
                 {editing ? names[v.kind] : '· ' + v.title}
               </h3>
               <button className="btn btn-sm" onClick={() => focus()}>
@@ -472,6 +491,52 @@ export function WorkView({
               </button>
             </div>
             <div className="dlg-body">
+              {!editing && v.kind === 'project' && v.id && (() => {
+                const issues = items.filter((x) => x.kind === 'issue' && x.project === v.id && !x.archived);
+                const done = issues.filter((x) => x.state === '已完成').length;
+                const doing = issues.filter((x) => x.state === '进行中').length;
+                const review = issues.filter((x) => x.state === '待验收').length;
+                const paused = issues.filter((x) => x.state === '已暂停').length;
+                const repos = (v.fields?.repos || '').split(',').map((s) => s.trim()).filter(Boolean);
+                const isPaused = v.fields?.paused === '1';
+                return (
+                  <div className="work-proj">
+                    <KpiGrid
+                      items={[
+                        { label: '议题', value: issues.length },
+                        { label: '已完成', value: done },
+                        { label: '进行中', value: doing },
+                        { label: '待验收', value: review },
+                      ]}
+                    />
+                    <div className="work-proj-bar">
+                      <span>进度 {issues.length ? Math.round((done / issues.length) * 100) : 0}%</span>
+                      {paused > 0 && <span>· {paused} 条议题已暂停</span>}
+                      {isPaused && <Status tone="wait">项目已暂停</Status>}
+                      <button
+                        className="btn btn-sm"
+                        disabled={busy}
+                        onClick={() =>
+                          void act('save', {
+                            item: { ...v, fields: { ...(v.fields || {}), paused: isPaused ? '' : '1' } },
+                          })
+                        }
+                      >
+                        {isPaused ? '恢复项目' : '暂停项目'}
+                      </button>
+                    </div>
+                    {repos.length > 0 && (
+                      <div className="work-repos">
+                        {repos.map((r) => (
+                          <code key={r} className="mono work-repo">
+                            {r}
+                          </code>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
               {editing ? (
                 <form
                   className="uw-form"
@@ -519,6 +584,17 @@ export function WorkView({
                           <option key={f}>{f}</option>
                         ))}
                       </datalist>
+                    </label>
+                  )}
+                  {v.kind === 'project' && (
+                    <label>
+                      代码仓库（逗号分隔）
+                      <input
+                        className="input"
+                        placeholder="repo-a, repo-b"
+                        value={v.fields?.repos || ''}
+                        onChange={(e) => patch({ fields: { ...(v.fields || {}), repos: e.target.value } })}
+                      />
                     </label>
                   )}
                   {v.kind === 'project' && (
