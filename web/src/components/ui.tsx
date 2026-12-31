@@ -258,11 +258,13 @@ export function Switch({
   onChange,
   label,
   warn,
+  disabled,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
   warn?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -270,8 +272,11 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       className={`sw8${checked ? ' on' : ''}${warn ? ' warn' : ''}`}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        if (!disabled) onChange(!checked);
+      }}
     >
       <i />
     </button>

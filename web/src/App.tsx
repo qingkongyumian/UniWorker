@@ -7,7 +7,7 @@ import { WorkView } from './views/WorkView';
 import { Sessions, Thread, Resources, Inbox, Members, Channels } from './views/Collaboration';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  BarChart3, Bot, Boxes, CalendarClock, Compass, Cpu, FolderKanban, Inbox as InboxIcon, KeyRound, ListChecks,
+  BarChart3, Blocks, Bot, Boxes, CalendarClock, Compass, Cpu, FolderKanban, Inbox as InboxIcon, KeyRound, ListChecks,
   MessageSquare, Monitor, Palette, Plug, RefreshCw, ScrollText, Search, Shield, ShieldCheck,
   Sparkles, UserCog, Users,
 } from 'lucide-react';
@@ -18,6 +18,7 @@ import { BadgeHallView } from './views/BadgeHallView';
 import { TasksView } from './views/TasksView';
 import { ToolsView } from './views/ToolsView';
 import { AuditView } from './views/AuditView';
+import { McpView } from './views/McpView';
 import type { AppSettings, BrandingConfig } from './lib/types';
 import { ErrorBoundary, useToast } from './components/ui';
 
@@ -41,6 +42,7 @@ const pages = {
   approvals: '审批中心',
   employees: '数字员工',
   resources: '资源全景',
+  mcp: 'MCP 服务',
   hosts: '电脑与本机 MCP',
   connectors: '外部资源',
   setup: '配置向导',
@@ -65,6 +67,7 @@ const NAV_ICON: Record<Page, ReactNode> = {
   analytics: <BarChart3 size={15} />,
   employees: <Users size={15} />,
   hosts: <Monitor size={15} />,
+  mcp: <Blocks size={15} />,
   resources: <Boxes size={15} />,
   connectors: <Plug size={15} />,
   model: <Cpu size={15} />,
@@ -641,7 +644,7 @@ export default function App() {
   }
   const groups: { title: string; items: Page[] }[] = [
     { title: '协作', items: ['inbox', 'tasks', 'chats', 'work', 'plans', 'approvals', 'search', 'analytics'] },
-    { title: '团队与资源', items: ['employees', 'hosts', 'resources', 'connectors'] },
+    { title: '团队与资源', items: ['employees', 'hosts', 'mcp', 'resources', 'connectors'] },
     {
       title: '系统与治理',
       items: ['model', 'channels', 'redact', 'branding', 'members', 'audit', 'setup', 'account'],
@@ -892,6 +895,8 @@ export default function App() {
             onReload={reload}
             onToast={toast}
           />
+        ) : page === 'mcp' ? (
+          <McpView runners={runners} reload={reload} toast={toast} />
         ) : page === 'audit' ? (
           <AuditView
             initialResourceId={auditTarget}
