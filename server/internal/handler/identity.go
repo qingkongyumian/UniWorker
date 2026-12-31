@@ -31,3 +31,44 @@ func (s *Server) handleResolveIdentity(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, res)
 	}
 }
+
+// handleIdentityRules returns the naming rules; uwrn.Specs stays the single source of truth, so
+// the UI never hard-codes them.
+func (s *Server) handleIdentityRules(w http.ResponseWriter, r *http.Request) {
+	type rule struct {
+		Type       string `json:"type"`
+		CodePrefix string `json:"codePrefix"`
+		Parent     string `json:"parent"`
+		Name       string `json:"name"` // free | warn | unique
+		Versioned  bool   `json:"versioned"`
+	}
+	order := []uwrn.Type{
+		uwrn.Host, uwrn.Employee, uwrn.Agent, uwrn.MCP, uwrn.Tool, uwrn.Skill, uwrn.Project,
+		uwrn.Task, uwrn.Run, uwrn.Plan, uwrn.Channel, uwrn.Provider, uwrn.Member, uwrn.Rule,
+	}
+	out := make([]rule, 0, len(order))
+	for _, t := range order {
+		spec := uwrn.Specs[t]
+		name := "free"
+		switch spec.Name {
+		case uwrn.NameWarn:
+			name = "warn"
+		case uwrn.NameUnique:
+			name = "unique"
+		}
+		out = append(out, rule{Type: string(t), CodePrefix: spec.CodePrefix, Parent: string(spec.Parent), Name: name, Versioned: spec.Versioned})
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 200, map[string]any{"rules": out})
+}
+
+// handleIdentityDuplicates reports name collisions the identity rules care about.
+func (s *Server) handleIdentityDuplicates(w http.ResponseWriter, r *http.Request) {
+	groups, err := s.Store.DuplicateGroups(r.Context())
+	if err != nil {
+		writeErr(w, 500, "重名体检失败")
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 200, map[string]any{"groups": groups})
+}

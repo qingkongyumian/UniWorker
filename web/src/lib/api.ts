@@ -36,6 +36,9 @@ import type {
   Factory,
   FactoryMember,
   IMBinding,
+  IdentityResolution,
+  IdentityRule,
+  DuplicateGroup,
   IMInboxEvent,
   MCPConnector,
   Principal,
@@ -269,6 +272,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ toUser, note }),
     }),
+
+  // Resource identity
+  resolveIdentity: (loc: string) =>
+    req<IdentityResolution>('/api/v1/identity/resolve?loc=' + encodeURIComponent(loc)),
+  identityRules: () => req<{ rules: IdentityRule[] }>('/api/v1/identity/rules'),
+  identityDuplicates: () => req<{ groups: DuplicateGroup[] }>('/api/v1/identity/duplicates'),
 
   // Cross-task execution records & node search
   listRuns: (params: Record<string, string> = {}) =>

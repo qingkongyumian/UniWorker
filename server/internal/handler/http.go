@@ -195,6 +195,8 @@ func (s *Server) Router() http.Handler {
 
 		// Resource identity
 		api.Get("/identity/resolve", s.handleResolveIdentity)
+		api.Get("/identity/rules", s.handleIdentityRules)
+		api.Get("/identity/duplicates", s.handleIdentityDuplicates)
 
 		// Cross-task execution records & node search
 		api.Get("/runs", s.handleListRuns)

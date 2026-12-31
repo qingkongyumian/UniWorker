@@ -620,3 +620,37 @@ export interface NodeHit {
   detail: string;
   createdAt: string;
 }
+
+/* ---------- 资源标识 ---------- */
+
+export interface IdentityResolution {
+  type: string;
+  id: string;
+  uid: string;
+  code: string;
+  handle: string;
+  scope: string;
+  parentUid: string;
+  version: string;
+  createdAt: string;
+  via: string;
+  retired: boolean;
+  idForm: string;
+  pathForm: string;
+}
+
+export interface IdentityRule {
+  type: string;
+  codePrefix: string;
+  parent: string;
+  name: string;
+  versioned: boolean;
+}
+
+export interface DuplicateGroup {
+  type: string;
+  scope: string;
+  name: string;
+  level: string;
+  members: string[];
+}
