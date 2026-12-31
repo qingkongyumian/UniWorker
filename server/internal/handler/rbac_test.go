@@ -103,6 +103,10 @@ func TestRBACEnforcement(t *testing.T) {
 	if _, list := call(user, "GET", "/tasks", ""); !strings.Contains(list, "TW-A") || !strings.Contains(list, "TW-B") {
 		t.Fatalf("scope=all 必须放宽到全部任务: %s", list)
 	}
+	// 列表放宽后详情也必须可读，否则会出现「看得到点不开」
+	if code, body := call(user, "GET", "/tasks/TW-B", ""); code != 200 {
+		t.Fatalf("scope=all 时任务详情必须可读: %d %s", code, body)
+	}
 
 	// 5) 管理员短路，不受角色层影响
 	if code, _ := call(admin, "POST", "/tasks", `{"employeeId":"se-001","title":"t","prompt":"p"}`); code == 403 {

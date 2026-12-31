@@ -22,6 +22,7 @@ import { McpView } from './views/McpView';
 import { RunsView } from './views/RunsView';
 import { IdentityView } from './views/IdentityView';
 import { AgentsView } from './views/AgentsView';
+import { MembersRoles } from './views/MembersRoles';
 import { SkillsView } from './views/SkillsView';
 import type { AppSettings, BrandingConfig, Employee } from './lib/types';
 import { DataTable, ErrorBoundary, Seg, Status, useToast, type Column } from './components/ui';
@@ -63,6 +64,35 @@ const pages = {
   account: '个人安全',
 };
 type Page = keyof typeof pages;
+
+// 页面 → 服务端菜单 key（与 server/internal/rbac 一致）
+const PAGE_MENU: Record<Page, string> = {
+  inbox: 'inbox',
+  tasks: 'tasks',
+  chats: 'chats',
+  runs: 'runs',
+  work: 'projects',
+  plans: 'plans',
+  approvals: 'approvals',
+  search: 'search',
+  analytics: 'analytics',
+  employees: 'staff',
+  hosts: 'hosts',
+  agents: 'agents',
+  mcp: 'mcp',
+  skills: 'skills',
+  resources: 'resources',
+  connectors: 'connectors',
+  model: 'models',
+  channels: 'channels',
+  redact: 'redaction',
+  branding: 'branding',
+  members: 'members',
+  audit: 'audit',
+  identity: 'identity',
+  setup: 'setup',
+  account: 'account',
+};
 
 const NAV_ICON: Record<Page, ReactNode> = {
   inbox: <InboxIcon size={15} />,
@@ -659,12 +689,16 @@ export default function App() {
     },
   ];
   const progress = steps.filter((s) => s.ok).length;
+  const menuLevel = (x: Page) => user.menus?.[PAGE_MENU[x]];
+  const canEditPage = (x: Page) => !user.menus || menuLevel(x) === 'edit';
+
   function nav(x: Page) {
     if (
       !admin &&
       ['setup', 'model', 'members', 'channels', 'audit', 'branding', 'redact', 'connectors'].includes(x)
     )
       return null;
+    if (menuLevel(x) === 'none') return null;
     return (
       <button key={x} className={'nav-item ' + (page === x ? 'active' : '')} onClick={() => go(x)}>
         {NAV_ICON[x]}
@@ -691,8 +725,9 @@ export default function App() {
       ))}
     </>
   );
-  const pageAction =
-    page === 'hosts' && admin ? (
+  const pageAction = !canEditPage(page)
+    ? null
+    : page === 'hosts' && admin ? (
       <button className="btn btn-violet" onClick={() => open('host')}>
         + 接入宿主机
       </button>
@@ -1072,7 +1107,7 @@ export default function App() {
               {page === 'resources' && (
                 <Resources employees={employees} hosts={runners} admin={admin} toast={toast} />
               )}
-              {page === 'members' && admin && <Members self={user.userId} toast={toast} />}
+              {page === 'members' && admin && <MembersRoles self={user.userId} admin={admin} toast={toast} />}
               {page === 'channels' && admin && <Channels employees={employees} toast={toast} />}
               {page === 'approvals' && (
                 <div className="uw-card">

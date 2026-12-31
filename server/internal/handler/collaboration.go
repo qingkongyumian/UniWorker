@@ -21,12 +21,36 @@ import (
 func (s *Server) taskAccess(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := s.currentPrincipal(r)
-		uid, err := s.Store.TaskOwner(r.Context(), chi.URLParam(r, "id"))
-		if err != nil || p.Role != "admin" && uid != p.UserID {
+		id := chi.URLParam(r, "id")
+		uid, err := s.Store.TaskOwner(r.Context(), id)
+		if err != nil {
 			writeErr(w, 404, "任务不存在或无权访问")
 			return
 		}
-		next.ServeHTTP(w, r)
+		if p.Role == "admin" || uid == p.UserID {
+			next.ServeHTTP(w, r)
+			return
+		}
+		// 列表按数据范围放宽后，详情必须跟着放宽，否则会出现「看得到点不开」
+		if perm, perr := s.effectivePerm(r.Context(), p); perr == nil && !perm.Legacy {
+			if perm.Scope.All {
+				next.ServeHTTP(w, r)
+				return
+			}
+			if perm.Scope.Dept != "" {
+				if inDept, derr := s.Store.UsersInDept(r.Context(), perm.Scope.Dept); derr == nil && inDept[uid] {
+					next.ServeHTTP(w, r)
+					return
+				}
+			}
+			if len(perm.Scope.Projects) > 0 {
+				if ids, ierr := s.Store.TaskIDsInProjects(r.Context(), perm.Scope.Projects); ierr == nil && ids[id] {
+					next.ServeHTTP(w, r)
+					return
+				}
+			}
+		}
+		writeErr(w, 404, "任务不存在或无权访问")
 	})
 }
 

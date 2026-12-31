@@ -5,6 +5,9 @@ export interface Principal {
   role: string;
   dept: string;
   status: string;
+  // 仅在服务端开启 UNIWORKER_RBAC_ENFORCE 后返回
+  menus?: Record<string, string>;
+  scope?: { all: boolean; dept: string; own: boolean; projects: string[] };
 }
 
 export interface Factory {
@@ -706,4 +709,36 @@ export interface ServerAgent {
   enabled: boolean;
   createdAt: string;
   archivedAt?: string;
+}
+
+/* ---------- 角色与菜单权限 ---------- */
+
+export interface Role {
+  id: string;
+  code: string;
+  name: string;
+  desc: string;
+  builtin: boolean;
+  dataScope: string;
+  menus: Record<string, string>;
+  projects: string[];
+  archivedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RbacMenuItem {
+  key: string;
+  label: string;
+}
+
+export interface RbacMenuGroup {
+  title: string;
+  items: RbacMenuItem[];
+}
+
+export interface RbacMenus {
+  groups: RbacMenuGroup[];
+  levels: string[][];
+  scopes: string[][];
 }

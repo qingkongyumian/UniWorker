@@ -40,6 +40,8 @@ import type {
   AgentCatalogEntry,
   AgentMatrixRow,
   IMBinding,
+  RbacMenus,
+  Role,
   IdentityResolution,
   IdentityRule,
   DuplicateGroup,
@@ -276,6 +278,21 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ toUser, note }),
     }),
+
+  // Roles & menu permissions
+  roles: () => req<{ roles: Role[] }>('/api/v1/roles'),
+  saveRole: (r: Role) => req<{ id: string }>('/api/v1/roles', { method: 'POST', body: JSON.stringify(r) }),
+  archiveRole: (id: string) =>
+    req<{ id: string }>(`/api/v1/roles/${encodeURIComponent(id)}/archive`, { method: 'POST' }),
+  restoreRole: (id: string) =>
+    req<{ id: string }>(`/api/v1/roles/${encodeURIComponent(id)}/restore`, { method: 'POST' }),
+  userRoles: (id: string) => req<{ roles: Role[] }>('/api/v1/users/' + encodeURIComponent(id) + '/roles'),
+  setUserRoles: (id: string, roleIds: string[]) =>
+    req<{ userId: string }>('/api/v1/users/' + encodeURIComponent(id) + '/roles', {
+      method: 'PUT',
+      body: JSON.stringify({ roleIds }),
+    }),
+  rbacMenus: () => req<RbacMenus>('/api/v1/rbac/menus'),
 
   // Agent inventory & server-side agents
   agents: () => req<{ hosts: AgentMatrixRow[] }>('/api/v1/agents'),

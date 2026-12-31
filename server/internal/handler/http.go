@@ -195,6 +195,15 @@ func (s *Server) Router() http.Handler {
 		api.With(s.employeeAccess).Get("/employees/{id}/memory", s.handleGetMemory)
 		api.With(s.requireRole("admin")).Put("/employees/{id}/memory", s.handlePutMemory)
 
+		// Roles & menu permissions
+		api.Get("/roles", s.handleListRoles)
+		api.With(s.requireRole("admin")).Post("/roles", s.handleSaveRole)
+		api.With(s.requireRole("admin")).Post("/roles/{id}/archive", s.handleRoleArchive(true))
+		api.With(s.requireRole("admin")).Post("/roles/{id}/restore", s.handleRoleArchive(false))
+		api.Get("/users/{id}/roles", s.handleUserRoles)
+		api.With(s.requireRole("admin")).Put("/users/{id}/roles", s.handleUserRoles)
+		api.Get("/rbac/menus", s.handleRBACMenus)
+
 		// Agent inventory & server-side agents
 		api.Get("/agents", s.handleAgentMatrix)
 		api.Get("/agents/catalog", s.handleAgentCatalog)
