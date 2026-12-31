@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 前端必须先构建：server/cmd/uniworker 用 //go:embed all:webdist 嵌入前端产物，
+      # 而 webdist 不入库（.gitignore），干净克隆里目录不存在，Go 编译会失败。
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Type check web
+        working-directory: web
+        run: npx tsc --noEmit
+
+      - name: Build web
+        working-directory: web
+        run: npm run build
+
+      # 原型与正式前端共享 web/src 下的样式与组件，改动后必须重建原型
+      - name: Rebuild prototype
+        working-directory: web
+        run: node preview/build.mjs
+
+      - name: Prototype artifacts are up to date
+        run: git diff --exit-code -- web/preview.html web/agent-preview.html server/cmd/uniworker-agent/localui_html.go
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      - name: Go tests
+        working-directory: server
+        run: go test ./... -count=1
+
+      - name: Build binaries
+        working-directory: server
+        run: |
+          mkdir -p bin
+          go build -ldflags="-s -w" -o bin/uniworker ./cmd/uniworker
+          go build -ldflags="-s -w" -o bin/uniworker-agent ./cmd/uniworker-agent
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: uniworker-linux-amd64
+          path: |
+            server/bin/uniworker
+            server/bin/uniworker-agent
+          if-no-files-found: error

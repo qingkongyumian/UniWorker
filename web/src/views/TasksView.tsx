@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { api, openTaskSSE } from '../lib/api';
 import type { Employee, Factory, Task, RunnerNode, ArtifactRecord } from '../lib/types';
 import { taskStatusMeta } from '../lib/ui';
-import { Status } from '../components/ui';
+import { Drawer, Empty, Seg, Status } from '../components/ui';
 
 export function TasksView({
   factory,
@@ -70,6 +70,8 @@ export function TasksView({
   const selected = filtered.find((t) => t.id === selectedTaskId) || filtered[0] || tasks[0];
 
   const [detail, showDetail] = useState<Task>();
+  const [boardTask, setBoardTask] = useState('');
+  const [laneMore, setLaneMore] = useState<Record<string, number>>({});
   const cur =
     detail?.id === selected?.id &&
     detail?.checkpointId === selected?.checkpointId &&
@@ -134,8 +136,19 @@ export function TasksView({
       ['done', '已完成'],
     ];
     return (
+      <>
       <div className="scroll">
         <div className="wrap">
+          <div className="tasks-board-toolbar">
+          <Seg
+            value={mode}
+            onChange={onModeChange}
+            options={[
+              { value: 'workbench', label: '列表' },
+              { value: 'board', label: '看板' },
+            ]}
+          />
+          </div>
           <div
             className="board"
             style={{ gridTemplateColumns: 'repeat(8,minmax(240px,1fr))', overflowX: 'auto' }}
@@ -143,6 +156,8 @@ export function TasksView({
             {cols.map(([k, l]) => {
               const items = tasks.filter((t) => t.status === k);
               const tm = taskStatusMeta(k);
+              const n = laneMore[k] ?? 8;
+              const shown = items.slice(0, n);
               return (
                 <div key={k} className="bcol">
                   <div className="bcol-hdr">
@@ -154,7 +169,7 @@ export function TasksView({
                       {items.length}
                     </span>
                   </div>
-                  {items.map((t) => {
+                  {shown.map((t) => {
                     const emp = employees.find((e) => e.id === t.employeeId);
                     return (
                       <div
@@ -163,7 +178,7 @@ export function TasksView({
                         style={{ ['--tc' as any]: tm.c }}
                         onClick={() => {
                           onSelectTask(t.id);
-                          onModeChange('workbench');
+                          setBoardTask(t.id);
                         }}
                       >
                         <div
@@ -198,12 +213,45 @@ export function TasksView({
                       </div>
                     );
                   })}
+                  {items.length > n && (
+                    <button
+                      className="btn btn-sm"
+                      style={{ width: '100%' }}
+                      onClick={() => setLaneMore((v) => ({ ...v, [k]: n + 8 }))}
+                    >
+                      展开更多（剩余 {items.length - n}）
+                    </button>
+                  )}
                 </div>
               );
             })}
           </div>
         </div>
       </div>
+      <Drawer
+        open={!!boardTask}
+        title={boardTask ? `看板详情 · ${boardTask}` : ''}
+        onClose={() => setBoardTask('')}
+        width={620}
+      >
+        {boardTask &&
+          (() => {
+            const bt = tasks.find((x) => x.id === boardTask);
+            if (!bt) return <Empty title="任务不存在或已归档" />;
+            return (
+              <Thread
+                hosts={hosts}
+                emp={employees.find((e) => e.id === bt.employeeId)}
+                key={bt.id}
+                t={bt}
+                owner={userId === bt.requesterId}
+                reload={onReload}
+                toast={onToast}
+              />
+            );
+          })()}
+      </Drawer>
+      </>
     );
   }
 
@@ -353,6 +401,14 @@ export function TasksView({
     <div className="wb">
       <aside className="wb-list" style={{ width: 336 }}>
         <div className="wb-list-hd">
+          <Seg
+            value={mode}
+            onChange={onModeChange}
+            options={[
+              { value: 'workbench', label: '列表' },
+              { value: 'board', label: '看板' },
+            ]}
+          />
           <input
             className="input input-sm"
             placeholder="搜索编号、标题或工牌…"
