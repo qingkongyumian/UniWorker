@@ -374,6 +374,35 @@ CREATE TABLE IF NOT EXISTS factory_members (
 	PRIMARY KEY(factory_id, user_id)
 );
 
+CREATE TABLE IF NOT EXISTS resource_uids (
+	type TEXT NOT NULL,
+	id TEXT NOT NULL,
+	uid TEXT NOT NULL,
+	code TEXT NOT NULL DEFAULT '',
+	handle TEXT NOT NULL DEFAULT '',
+	scope TEXT NOT NULL DEFAULT '',
+	parent_uid TEXT NOT NULL DEFAULT '',
+	version TEXT NOT NULL DEFAULT '',
+	created_at TEXT NOT NULL,
+	PRIMARY KEY(type, id),
+	UNIQUE(uid),
+	UNIQUE(type, scope, handle)
+);
+
+CREATE TABLE IF NOT EXISTS handle_aliases (
+	type TEXT NOT NULL,
+	scope TEXT NOT NULL,
+	handle TEXT NOT NULL,
+	uid TEXT NOT NULL,
+	retired_at TEXT NOT NULL,
+	PRIMARY KEY(type, scope, handle)
+);
+
+CREATE TABLE IF NOT EXISTS code_counters (
+	type TEXT PRIMARY KEY,
+	next INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS task_runs_task ON task_runs(task_id);
 CREATE INDEX IF NOT EXISTS task_runs_started ON task_runs(started_at);
 CREATE INDEX IF NOT EXISTS trace_events_task_seq ON trace_events(task_id,seq);

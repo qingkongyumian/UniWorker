@@ -193,6 +193,9 @@ func (s *Server) Router() http.Handler {
 		api.With(s.employeeAccess).Get("/employees/{id}/memory", s.handleGetMemory)
 		api.With(s.requireRole("admin")).Put("/employees/{id}/memory", s.handlePutMemory)
 
+		// Resource identity
+		api.Get("/identity/resolve", s.handleResolveIdentity)
+
 		// Cross-task execution records & node search
 		api.Get("/runs", s.handleListRuns)
 		api.Get("/runs/nodes", s.handleSearchNodes)

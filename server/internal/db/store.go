@@ -169,6 +169,14 @@ func (s *Store) migrate() error {
 			}
 		}
 	}
+	// Identity landing: audit rows carry the immutable uid of the resource they describe.
+	if s.Driver == "postgres" {
+		_, _ = s.DB.Exec("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS resource_uid TEXT NOT NULL DEFAULT ''")
+	} else if _, err := s.DB.Exec("ALTER TABLE audit_logs ADD COLUMN resource_uid TEXT NOT NULL DEFAULT ''"); err != nil {
+		if !strings.Contains(strings.ToLower(err.Error()), "duplicate column") && !strings.Contains(strings.ToLower(err.Error()), "resource_uid") {
+			return fmt.Errorf("alter audit_logs add resource_uid: %w", err)
+		}
+	}
 	// Idempotent column migration for users.token_invalid_before (session invalidation on password change)
 	if s.Driver == "postgres" {
 		_, _ = s.DB.Exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_invalid_before BIGINT NOT NULL DEFAULT 0")

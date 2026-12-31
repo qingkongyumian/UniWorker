@@ -68,6 +68,9 @@ func main() {
 	} else if n > 0 {
 		slog.Info("encrypted legacy plaintext secrets", "count", n)
 	}
+	if err := store.BackfillIdentities(ctx, store.DefaultWorkspace(ctx)); err != nil {
+		slog.Warn("identity backfill warning", "err", err)
+	}
 	bus := runtime.NewEventBus()
 	engine := runtime.NewEngine(cfg, store, bus)
 	imRouter := channel.NewRouter(store, engine)
