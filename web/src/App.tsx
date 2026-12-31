@@ -5,7 +5,12 @@ import { Notices } from './views/Notices';
 import { Operations } from './views/Operations';
 import { WorkView } from './views/WorkView';
 import { Sessions, Thread, Resources, Inbox, Members, Channels } from './views/Collaboration';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  BarChart3, Bot, Boxes, CalendarClock, Compass, Cpu, FolderKanban, Inbox as InboxIcon, KeyRound, ListChecks,
+  MessageSquare, Monitor, Palette, Plug, RefreshCw, ScrollText, Search, Shield, ShieldCheck,
+  Sparkles, UserCog, Users,
+} from 'lucide-react';
 import { api, getToken, setToken, setUnauthorizedHandler, setFactoryId, openWorkspaceSSE } from './lib/api';
 import { ConnectHostModal, CreateEmployeeModal, NewTaskModal } from './components/Modals';
 import { HostsView } from './views/HostsView';
@@ -48,6 +53,29 @@ const pages = {
   account: '个人安全',
 };
 type Page = keyof typeof pages;
+
+const NAV_ICON: Record<Page, ReactNode> = {
+  inbox: <InboxIcon size={15} />,
+  tasks: <ListChecks size={15} />,
+  chats: <MessageSquare size={15} />,
+  work: <FolderKanban size={15} />,
+  plans: <CalendarClock size={15} />,
+  approvals: <ShieldCheck size={15} />,
+  search: <Search size={15} />,
+  analytics: <BarChart3 size={15} />,
+  employees: <Users size={15} />,
+  hosts: <Monitor size={15} />,
+  resources: <Boxes size={15} />,
+  connectors: <Plug size={15} />,
+  model: <Cpu size={15} />,
+  channels: <Bot size={15} />,
+  redact: <Shield size={15} />,
+  branding: <Palette size={15} />,
+  members: <UserCog size={15} />,
+  audit: <ScrollText size={15} />,
+  setup: <Compass size={15} />,
+  account: <KeyRound size={15} />,
+};
 type Dialog = 'staff' | 'new' | 'task' | 'host' | 'profile' | null;
 const local = window.isSecureContext;
 async function fetchWorkspace() {
@@ -422,6 +450,19 @@ export default function App() {
     };
   }, [auth]);
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        go('search');
+      } else if (e.altKey && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        float((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  useEffect(() => {
     setUnauthorizedHandler(logout);
     if (getToken()) void reload();
     return () => {
@@ -592,40 +633,28 @@ export default function App() {
       return null;
     return (
       <button key={x} className={'nav-item ' + (page === x ? 'active' : '')} onClick={() => go(x)}>
-        {pages[x]}
+        {NAV_ICON[x]}
+        <span className="nav-label">{pages[x]}</span>
         {x in count && <span className="nav-cnt">{count[x as keyof typeof count]}</span>}
       </button>
     );
   }
+  const groups: { title: string; items: Page[] }[] = [
+    { title: '协作', items: ['inbox', 'tasks', 'chats', 'work', 'plans', 'approvals', 'search', 'analytics'] },
+    { title: '团队与资源', items: ['employees', 'hosts', 'resources', 'connectors'] },
+    {
+      title: '系统与治理',
+      items: ['model', 'channels', 'redact', 'branding', 'members', 'audit', 'setup', 'account'],
+    },
+  ];
   const buttons = (
     <>
-      <div className="uw-group">协作</div>
-      {(
-        [
-          'inbox',
-          'search',
-          'work',
-          'tasks',
-          'chats',
-          'approvals',
-          'employees',
-          'plans',
-          'analytics',
-        ] as Page[]
-      ).map(nav)}
-      <div className="uw-group">资源</div>
-      {(['resources', 'hosts', 'connectors'] as Page[]).map(nav)}
-      <details
-        className="settings-nav"
-        open={['setup', 'model', 'channels', 'redact', 'branding', 'members', 'audit', 'account'].includes(
-          page,
-        )}
-      >
-        <summary>系统设置</summary>
-        {(['setup', 'model', 'channels', 'redact', 'branding', 'members', 'audit', 'account'] as Page[]).map(
-          nav,
-        )}
-      </details>
+      {groups.map((g) => (
+        <div key={g.title}>
+          <div className="uw-group">{g.title}</div>
+          {g.items.map(nav)}
+        </div>
+      ))}
     </>
   );
   const pageAction =
@@ -678,13 +707,18 @@ export default function App() {
       />
       <aside className="sidebar">
         <div className="sb-top">
-          <div className="ws-btn">
+          <div className="ws-id">
             <div className="ws-mark">{(brand.logoText || 'U').slice(0, 2)}</div>
             <div>
               <div className="ws-name">{brand.platformName}</div>
               <div className="ws-sub">{brand.orgName || factory.name}</div>
             </div>
           </div>
+          <button className="sb-search" onClick={() => go('search')}>
+            <Search size={14} />
+            <span>全局搜索</span>
+            <kbd>Ctrl K</kbd>
+          </button>
         </div>
         <nav className="sb-body">{buttons}</nav>
         <div className="sb-foot">
@@ -696,6 +730,14 @@ export default function App() {
           </button>
         </div>
       </aside>
+      <button
+        className="ai-orb"
+        onClick={() => float(!floating)}
+        aria-label="快速对话"
+        title="快速对话（Alt+J）"
+      >
+        <Sparkles size={18} />
+      </button>
       {floating && (
         <aside className="quick-chat uw-card">
           <div className="work-tabs">
@@ -747,10 +789,8 @@ export default function App() {
           </div>
           <div className="tb-actions">
             {pageAction}
-            <button className="btn" onClick={() => float(!floating)}>
-              快速对话
-            </button>
             <button className="btn" onClick={reload}>
+              <RefreshCw size={13} />
               刷新
             </button>
           </div>
