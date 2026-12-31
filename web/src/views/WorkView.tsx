@@ -88,6 +88,7 @@ export function WorkView({
     [editing, edit] = useState(false),
     [mention, notify] = useState(''),
     [proposal, suggest] = useState(''),
+    [fromProject, backToProject] = useState(''),
     [line, annotate] = useState(0),
     [reply, quote] = useState(''),
     [text, type] = useState(''),
@@ -288,6 +289,55 @@ export function WorkView({
     );
   }
   const v = item;
+  const projectHead =
+    v && v.kind === 'project' && v.id
+      ? (() => {
+          const issues = items.filter((x) => x.kind === 'issue' && x.project === v.id && !x.archived);
+          const done = issues.filter((x) => x.state === '已完成').length;
+          const doing = issues.filter((x) => x.state === '进行中').length;
+          const review = issues.filter((x) => x.state === '待验收').length;
+          const paused = issues.filter((x) => x.state === '已暂停').length;
+          const repos = (v.fields?.repos || '').split(',').map((r) => r.trim()).filter(Boolean);
+          const isPaused = v.fields?.paused === '1';
+          return (
+            <div className="work-proj">
+              <KpiGrid
+                items={[
+                  { label: '议题', value: issues.length },
+                  { label: '已完成', value: done },
+                  { label: '进行中', value: doing },
+                  { label: '待验收', value: review },
+                ]}
+              />
+              <div className="work-proj-bar">
+                <span>进度 {issues.length ? Math.round((done / issues.length) * 100) : 0}%</span>
+                {paused > 0 && <span>· {paused} 条议题已暂停</span>}
+                {isPaused && <Status tone="wait">项目已暂停</Status>}
+                <button
+                  className="btn btn-sm"
+                  disabled={busy}
+                  onClick={() =>
+                    void act('save', {
+                      item: { ...v, fields: { ...(v.fields || {}), paused: isPaused ? '' : '1' } },
+                    })
+                  }
+                >
+                  {isPaused ? '恢复项目' : '暂停项目'}
+                </button>
+              </div>
+              {repos.length > 0 && (
+                <div className="work-repos">
+                  {repos.map((r) => (
+                    <code key={r} className="mono work-repo">
+                      {r}
+                    </code>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()
+      : null;
   const projectItem = get(v?.project || '');
   const manage =
     v && (user.role === 'admin' || v.owner === user.userId || projectItem?.owner === user.userId);
@@ -459,12 +509,81 @@ export function WorkView({
       ) : (
         <div className="uw-card">{filtered.map(card)}</div>
       )}
-      {v && (
+      {v && v.kind === 'project' && !editing ? (
+        <div className="scroll">
+          <div className="wrap proj-page">
+            <div className="proj-hero">
+              <div className="proj-hero-hd">
+                <button className="btn btn-sm" onClick={() => focus()}>
+                  ← 返回项目列表
+                </button>
+                <button className="btn btn-sm" onClick={() => edit(true)}>
+                  编辑
+                </button>
+              </div>
+              <h1>{v.title}</h1>
+              {v.body && <p className="proj-duty">{v.body}</p>}
+              <div className="proj-meta">
+                <span>负责人 {people[v.owner] || v.owner || '—'}</span>
+                <span>· {v.private ? '私有项目' : '工作区可见'}</span>
+                <span>· {v.due ? `截止 ${v.due}` : '未排期'}</span>
+                {v.folder && <span>· 文件夹 {v.folder}</span>}
+              </div>
+              {projectHead}
+            </div>
+            <div className="proj-lanes">
+              {['待处理', '进行中', '待验收', '已完成'].map((st) => {
+                const list = items.filter(
+                  (x) => x.kind === 'issue' && x.project === v.id && !x.archived && x.state === st,
+                );
+                return (
+                  <div className="proj-lane" key={st}>
+                    <h3>
+                      <span>{st}</span>
+                      <b>{list.length}</b>
+                    </h3>
+                    {list.map((x) => (
+                      <button
+                        key={x.id}
+                        className="proj-card"
+                        onClick={() => {
+                          backToProject(v.id);
+                          focus(x);
+                        }}
+                      >
+                        <span className="mono proj-card-id">{x.id}</span>
+                        <b>{x.title}</b>
+                        <small>{x.assignee ? people[x.assignee] || x.assignee : '未指派'}</small>
+                      </button>
+                    ))}
+                    {!list.length && <p className="proj-empty">暂无</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : v && (
         <div className="scrim">
           <section className="dialog work-dialog">
             <div className="dlg-hdr">
               <h3>
-                {!editing && v.kind === 'issue' && v.id && (
+                {editing ? (v.id ? '编辑' : '新建') : names[v.kind]}{' '}
+                {editing ? names[v.kind] : '· ' + v.title}
+              </h3>
+              <button
+                className="btn btn-sm"
+                onClick={() => {
+                  const back = fromProject ? items.find((x) => x.id === fromProject) : undefined;
+                  backToProject('');
+                  focus(back);
+                }}
+              >
+                关闭
+              </button>
+            </div>
+            <div className="dlg-body">
+              {!editing && v.kind === 'issue' && v.id && (
                 <div className="work-proj-bar">
                   {v.state === '已暂停' && <Status tone="wait">议题已暂停</Status>}
                   <button
@@ -483,60 +602,6 @@ export function WorkView({
                   </button>
                 </div>
               )}
-              {editing ? (v.id ? '编辑' : '新建') : names[v.kind]}{' '}
-                {editing ? names[v.kind] : '· ' + v.title}
-              </h3>
-              <button className="btn btn-sm" onClick={() => focus()}>
-                关闭
-              </button>
-            </div>
-            <div className="dlg-body">
-              {!editing && v.kind === 'project' && v.id && (() => {
-                const issues = items.filter((x) => x.kind === 'issue' && x.project === v.id && !x.archived);
-                const done = issues.filter((x) => x.state === '已完成').length;
-                const doing = issues.filter((x) => x.state === '进行中').length;
-                const review = issues.filter((x) => x.state === '待验收').length;
-                const paused = issues.filter((x) => x.state === '已暂停').length;
-                const repos = (v.fields?.repos || '').split(',').map((s) => s.trim()).filter(Boolean);
-                const isPaused = v.fields?.paused === '1';
-                return (
-                  <div className="work-proj">
-                    <KpiGrid
-                      items={[
-                        { label: '议题', value: issues.length },
-                        { label: '已完成', value: done },
-                        { label: '进行中', value: doing },
-                        { label: '待验收', value: review },
-                      ]}
-                    />
-                    <div className="work-proj-bar">
-                      <span>进度 {issues.length ? Math.round((done / issues.length) * 100) : 0}%</span>
-                      {paused > 0 && <span>· {paused} 条议题已暂停</span>}
-                      {isPaused && <Status tone="wait">项目已暂停</Status>}
-                      <button
-                        className="btn btn-sm"
-                        disabled={busy}
-                        onClick={() =>
-                          void act('save', {
-                            item: { ...v, fields: { ...(v.fields || {}), paused: isPaused ? '' : '1' } },
-                          })
-                        }
-                      >
-                        {isPaused ? '恢复项目' : '暂停项目'}
-                      </button>
-                    </div>
-                    {repos.length > 0 && (
-                      <div className="work-repos">
-                        {repos.map((r) => (
-                          <code key={r} className="mono work-repo">
-                            {r}
-                          </code>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
               {editing ? (
                 <form
                   className="uw-form"
