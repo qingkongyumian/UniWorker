@@ -1,4 +1,24 @@
 import type {
+  AnalyticsRow,
+  AuthProviders,
+  AuthSession,
+  ChannelsResult,
+  ChatSummary,
+  ChatTurn,
+  EnrollToken,
+  LoginResult,
+  Notice,
+  PlansResult,
+  ProbeResult,
+  RedactTestResult,
+  RunContext,
+  RunnerMCPCallResult,
+  SearchHit,
+  SenderMapping,
+  TaskExecution,
+  ThreadResult,
+  WorkFiles,
+  WorkRevision,
   Work,
   Plan,
   Catalog,
@@ -70,23 +90,13 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const api = {
   chats: () =>
-    req<
-      { id: string; title: string; employee: string; version: number; pinned: boolean; archived: boolean }[]
-    >('/api/v1/chats'),
+    req<ChatSummary[]>('/api/v1/chats'),
   turns: (id: string, before = 0) =>
-    req<{ version: number; model: string; prompt: string; answer: string; at: string }[]>(
-      '/api/v1/chats?id=' + encodeURIComponent(id) + '&before=' + before,
-    ),
+    req<ChatTurn[]>('/api/v1/chats?id=' + encodeURIComponent(id) + '&before=' + before),
   chat: (body: object) =>
     req<{ id: string }>('/api/v1/chats', { method: 'POST', body: JSON.stringify(body) }),
   files: (id: string) =>
-    req<{
-      write: boolean;
-      manage: boolean;
-      budget: number;
-      used: number;
-      files: { name: string; id: string; size: number; mime: string; owner: string }[];
-    }>('/api/v1/work/' + encodeURIComponent(id) + '/files'),
+    req<WorkFiles>('/api/v1/work/' + encodeURIComponent(id) + '/files'),
   file: (id: string, f: string) =>
     req<{ content: string }>(
       '/api/v1/work/' + encodeURIComponent(id) + '/files?file=' + encodeURIComponent(f),
@@ -96,75 +106,26 @@ export const api = {
   addModel: (name: string) =>
     req('/api/v1/resources/models', { method: 'POST', body: JSON.stringify({ name }) }),
   sessions: () =>
-    req<{ id: string; label: string; current: boolean; issued: number; expires: number; scope: string }[]>(
-      '/api/v1/auth/sessions',
-    ),
+    req<AuthSession[]>('/api/v1/auth/sessions'),
   session: (body: object) =>
     req<{ token?: string }>('/api/v1/auth/sessions', { method: 'POST', body: JSON.stringify(body) }),
   notices: (action?: string, versions?: Record<string, number>) =>
-    req<
-      {
-        id: string;
-        title: string;
-        version: number;
-        at: string;
-        until: number;
-        read: boolean;
-        archived: boolean;
-      }[]
-    >('/api/v1/notices', action ? { method: 'POST', body: JSON.stringify({ action, versions }) } : {}),
+    req<Notice[]>('/api/v1/notices', action ? { method: 'POST', body: JSON.stringify({ action, versions }) } : {}),
   plans: (archived = false) =>
-    req<{
-      plans: {
-        id: string;
-        title: string;
-        enabled: boolean;
-        due: number;
-        hook: boolean;
-        output: string;
-        filter: string;
-        schedule: string;
-        employee: string;
-        prompt: string;
-      }[];
-      history: {
-        plan: string;
-        at: string;
-        task: string;
-        outcome: string;
-        key: string;
-        result: string;
-        retryable: boolean;
-        model: string;
-        input: number;
-        output: number;
-      }[];
-    }>('/api/v1/plans' + (archived ? '?archived=1' : '')),
+    req<PlansResult>('/api/v1/plans' + (archived ? '?archived=1' : '')),
   plan: (action: string, plan: object, key?: string) =>
     req<{ id: string; secret?: string; task?: string }>('/api/v1/plans', {
       method: 'POST',
       body: JSON.stringify({ action, plan, key }),
     }),
   search: (q: string) =>
-    req<{ id: string; title: string; body: string }[]>('/api/v1/search?q=' + encodeURIComponent(q)),
+    req<SearchHit[]>('/api/v1/search?q=' + encodeURIComponent(q)),
   metrics: (after: string) =>
-    req<
-      {
-        task: string;
-        employee: string;
-        status: string;
-        model: string;
-        started: string;
-        input: number;
-        output: number;
-      }[]
-    >('/api/v1/analytics?after=' + encodeURIComponent(after)),
+    req<AnalyticsRow[]>('/api/v1/analytics?after=' + encodeURIComponent(after)),
   work: () => req<{ items: Work[]; people: Record<string, string> }>('/api/v1/work'),
   changeWork: (body: object) => req<Work[]>('/api/v1/work', { method: 'POST', body: JSON.stringify(body) }),
   history: (id: string) =>
-    req<{ version: number; actor: string; at: string; title: string; body: string }[]>(
-      '/api/v1/work/' + encodeURIComponent(id) + '/history',
-    ),
+    req<WorkRevision[]>('/api/v1/work/' + encodeURIComponent(id) + '/history'),
   seen: (id: string, seq: number) =>
     req('/api/v1/tasks/' + encodeURIComponent(id) + '/seen', {
       method: 'POST',
@@ -191,24 +152,16 @@ export const api = {
     req<Catalog['grants']>('/api/v1/resources', { method: 'PUT', body: JSON.stringify({ key, ids }) }),
   member: (body: object) => req('/api/v1/users', { method: 'POST', body: JSON.stringify(body) }),
   execution: (id: string) =>
-    req<{ employeeId: string; status: string; selection: Plan; agents: string[] }>(
-      `/api/v1/tasks/${encodeURIComponent(id)}/execution`,
-    ),
+    req<TaskExecution>(`/api/v1/tasks/${encodeURIComponent(id)}/execution`),
   setExecution: (id: string, body: { employeeId?: string; agent?: string }) =>
     req<Task>(`/api/v1/tasks/${encodeURIComponent(id)}/execution`, {
       method: 'POST',
       body: JSON.stringify(body),
     }),
   runContext: (id: string, run: string) =>
-    req<{ selection: Plan; goal: string; output: string }>(
-      '/api/v1/tasks/' + encodeURIComponent(id) + '/messages?run=' + encodeURIComponent(run),
-    ),
+    req<RunContext>('/api/v1/tasks/' + encodeURIComponent(id) + '/messages?run=' + encodeURIComponent(run)),
   thread: (id: string, before = 0) =>
-    req<{
-      runs: { id: string; attempt: number; startedAt: string; status: string; model: string }[];
-      messages: Message[];
-      selection: Plan | null;
-    }>(`/api/v1/tasks/${encodeURIComponent(id)}/messages?before=${before}`),
+    req<ThreadResult>(`/api/v1/tasks/${encodeURIComponent(id)}/messages?before=${before}`),
   previousArtifact: (id: string, before: number) =>
     req<ArtifactRecord>(`/api/v1/tasks/${encodeURIComponent(id)}/messages?artifactBefore=${before}`),
   reply: (t: Task, text: string, selection?: Plan) =>
@@ -218,18 +171,14 @@ export const api = {
     }),
   // Auth
   authProviders: () =>
-    req<{
-      strict: boolean;
-      allowDemoSso?: boolean;
-      providers: { id: string; label: string; enabled: boolean }[];
-    }>('/api/v1/auth/providers'),
+    req<AuthProviders>('/api/v1/auth/providers'),
   changePassword: (currentPassword: string, newPassword: string) =>
     req<{ status: string }>('/api/v1/auth/change-password', {
       method: 'POST',
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
   login: (username: string, password: string) =>
-    req<{ token: string; user: Principal }>('/api/v1/auth/login', {
+    req<LoginResult>('/api/v1/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     }),
@@ -314,15 +263,7 @@ export const api = {
   // Hosts / Runners
   listRunners: () => req<RunnerNode[]>('/api/v1/runners'),
   createEnrollToken: (payload: { networkZone: string; defaultVisibility: string; ttlSeconds: number }) =>
-    req<{
-      id: string;
-      token: string;
-      expiresAt: string;
-      networkZone: string;
-      linuxCommand: string;
-      winCommand: string;
-      wsUrl: string;
-    }>('/api/v1/runners/enroll-token', { method: 'POST', body: JSON.stringify(payload) }),
+    req<EnrollToken>('/api/v1/runners/enroll-token', { method: 'POST', body: JSON.stringify(payload) }),
   updateRunnerPolicy: (
     id: string,
     payload: { name?: string; visibility?: string; networkZone?: string; maxConcurrentTasks?: number },
@@ -332,18 +273,9 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   probeRunner: (id: string) =>
-    req<{ runnerId: string; mcpServers: any[] }>(`/api/v1/runners/${encodeURIComponent(id)}/probe`, {
-      method: 'POST',
-    }),
+    req<ProbeResult>(`/api/v1/runners/${encodeURIComponent(id)}/probe`, { method: 'POST' }),
   callRunnerMCP: (runnerId: string, mcpName: string, tool: string, args: Record<string, any>) =>
-    req<{
-      ok: boolean;
-      content?: string;
-      error?: string;
-      blockedBy?: string;
-      redactedCount?: number;
-      latencyMs?: number;
-    }>(`/api/v1/runners/${encodeURIComponent(runnerId)}/mcp/${encodeURIComponent(mcpName)}/call`, {
+    req<RunnerMCPCallResult>(`/api/v1/runners/${encodeURIComponent(runnerId)}/mcp/${encodeURIComponent(mcpName)}/call`, {
       method: 'POST',
       body: JSON.stringify({ tool, args }),
     }),
@@ -352,9 +284,7 @@ export const api = {
 
   // IM Channels
   senders: (id: string, archived = false) =>
-    req<{ id: string; external: string; user: string }[]>(
-      '/api/v1/channels/' + encodeURIComponent(id) + '/senders' + (archived ? '?archived=1' : ''),
-    ),
+    req<SenderMapping[]>('/api/v1/channels/' + encodeURIComponent(id) + '/senders' + (archived ? '?archived=1' : '')),
   archiveSender: (id: string, mapping: string) =>
     req('/api/v1/channels/' + encodeURIComponent(id) + '/senders/' + encodeURIComponent(mapping) + '/archive', {
       method: 'POST',
@@ -369,7 +299,7 @@ export const api = {
       body: JSON.stringify(data),
     }),
   listChannels: (archived = false) =>
-    req<{ bindings: IMBinding[]; inbox: IMInboxEvent[] }>('/api/v1/channels' + (archived ? '?archived=1' : '')),
+    req<ChannelsResult>('/api/v1/channels' + (archived ? '?archived=1' : '')),
   updateChannel: (id: string, mode: string, tenant = '', secret = '') =>
     req('/api/v1/channels/' + encodeURIComponent(id), {
       method: 'PUT',
@@ -404,10 +334,7 @@ export const api = {
   toggleRedactionRule: (id: string) =>
     req<RedactionRule>(`/api/v1/guard/rules/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }),
   testRedact: (text: string) =>
-    req<{ text: string; totalHits: number; ruleCounts: Record<string, number> }>(
-      '/api/v1/guard/redact-test',
-      { method: 'POST', body: JSON.stringify({ text }) },
-    ),
+    req<RedactTestResult>('/api/v1/guard/redact-test', { method: 'POST', body: JSON.stringify({ text }) }),
 
   // Settings & Audit
   getSettings: () => req<AppSettings>('/api/v1/settings'),

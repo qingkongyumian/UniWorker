@@ -402,3 +402,191 @@ export type Work = {
     deleted: boolean;
   }[];
 };
+
+/* ---------- API 响应类型（原先散落在 api.ts 的内联匿名类型） ---------- */
+
+export interface ChatSummary {
+  id: string;
+  title: string;
+  employee: string;
+  version: number;
+  pinned: boolean;
+  archived: boolean;
+}
+
+export interface ChatTurn {
+  version: number;
+  model: string;
+  prompt: string;
+  answer: string;
+  at: string;
+}
+
+export interface WorkFileEntry {
+  name: string;
+  id: string;
+  size: number;
+  mime: string;
+  owner: string;
+}
+
+export interface WorkFiles {
+  write: boolean;
+  manage: boolean;
+  budget: number;
+  used: number;
+  files: WorkFileEntry[];
+}
+
+export interface AuthSession {
+  id: string;
+  label: string;
+  current: boolean;
+  issued: number;
+  expires: number;
+  scope: string;
+}
+
+export interface Notice {
+  id: string;
+  title: string;
+  version: number;
+  at: string;
+  until: number;
+  read: boolean;
+  archived: boolean;
+}
+
+export interface PlanItem {
+  id: string;
+  title: string;
+  enabled: boolean;
+  due: number;
+  hook: boolean;
+  output: string;
+  filter: string;
+  schedule: string;
+  employee: string;
+  prompt: string;
+}
+
+export interface PlanHistoryEntry {
+  plan: string;
+  at: string;
+  task: string;
+  outcome: string;
+  key: string;
+  result: string;
+  retryable: boolean;
+  model: string;
+  input: number;
+  output: number;
+}
+
+export interface PlansResult {
+  plans: PlanItem[];
+  history: PlanHistoryEntry[];
+}
+
+export interface SearchHit {
+  id: string;
+  title: string;
+  body: string;
+}
+
+export interface AnalyticsRow {
+  task: string;
+  employee: string;
+  status: string;
+  model: string;
+  started: string;
+  input: number;
+  output: number;
+}
+
+export interface WorkRevision {
+  version: number;
+  actor: string;
+  at: string;
+  title: string;
+  body: string;
+}
+
+export interface TaskExecution {
+  employeeId: string;
+  status: string;
+  selection: Plan;
+  agents: string[];
+}
+
+export interface RunContext {
+  selection: Plan;
+  goal: string;
+  output: string;
+}
+
+export interface TaskRun {
+  id: string;
+  attempt: number;
+  startedAt: string;
+  status: string;
+  model: string;
+}
+
+export interface ThreadResult {
+  runs: TaskRun[];
+  messages: Message[];
+  selection: Plan | null;
+}
+
+export interface AuthProviders {
+  strict: boolean;
+  allowDemoSso?: boolean;
+  providers: { id: string; label: string; enabled: boolean }[];
+}
+
+export interface LoginResult {
+  token: string;
+  user: Principal;
+}
+
+export interface EnrollToken {
+  id: string;
+  token: string;
+  expiresAt: string;
+  networkZone: string;
+  linuxCommand: string;
+  winCommand: string;
+  wsUrl: string;
+}
+
+export interface ProbeResult {
+  runnerId: string;
+  mcpServers: RunnerMCPServer[];
+}
+
+export interface RunnerMCPCallResult {
+  ok: boolean;
+  content?: string;
+  error?: string;
+  blockedBy?: string;
+  redactedCount?: number;
+  latencyMs?: number;
+}
+
+export interface SenderMapping {
+  id: string;
+  external: string;
+  user: string;
+}
+
+export interface ChannelsResult {
+  bindings: IMBinding[];
+  inbox: IMInboxEvent[];
+}
+
+export interface RedactTestResult {
+  text: string;
+  totalHits: number;
+  ruleCounts: Record<string, number>;
+}

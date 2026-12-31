@@ -1298,6 +1298,26 @@ export default function App() {
               <p>负责人　{employee.supervisor}</p>
               <p>实际完成　{employee.tasksCompleted} 项</p>
               <p>模型　{settings.llmModel || '未配置'}</p>
+              <details className="rev-history">
+                <summary>修订历史 · {employee.revisions?.length || 0} 个版本</summary>
+                {employee.revisions?.length ? (
+                  employee.revisions.map((r) => (
+                    <div key={r.id} className="rev-item">
+                      <div className="rev-hd">
+                        <b>{r.ver}</b>
+                        <span>
+                          {r.author} · {r.note}
+                          {r.date ? ` · ${r.date}` : ''}
+                        </span>
+                        {r.id === employee.activeRevisionId && <Status tone="ok">当前版本</Status>}
+                      </div>
+                      <pre className="mono rev-yaml">{r.yamlSpec}</pre>
+                    </div>
+                  ))
+                ) : (
+                  <p>暂无修订记录</p>
+                )}
+              </details>
               <button
                 className="btn btn-violet"
                 onClick={() => {
