@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { Work, WorkKind, Employee, Task, Principal, Catalog, Plan, RunnerNode } from '../lib/types';
 import { api } from '../lib/api';
 import { taskStatusMeta } from '../lib/ui';
+import { Status } from '../components/ui';
 import { Picker } from './Collaboration';
 
 const names: Record<WorkKind, string> = {
@@ -802,9 +803,9 @@ export function WorkView({
                     <p>
                       工作流　
                       {v.steps.map((x, i) => (
-                        <span key={i} className={'pill ' + (v.stage === i ? 'tag-accent' : '')}>
+                        <Status key={i} tone={v.stage === i ? 'review' : 'muted'}>
                           {i + 1} · {em(x)?.name || x}
-                        </span>
+                        </Status>
                       ))}
                     </p>
                   )}

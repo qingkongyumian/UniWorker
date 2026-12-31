@@ -1,40 +1,42 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { AuditLog, AuditQueryParams, AuditQueryResult } from '../lib/types';
+import type { Tone } from '../lib/ui';
+import { Status } from '../components/ui';
 
-export function describeAuditAction(action: string): { label: string; tagClass: string } {
+export function describeAuditAction(action: string): { label: string; tone: Tone } {
   const a = (action || '').toLowerCase();
-  const exact: Record<string, { label: string; tagClass: string }> = {
-    'auth.login': { label: '账号登录', tagClass: 'tag-info' },
-    'auth.password_changed': { label: '修改密码', tagClass: 'tag-warn' },
-    'runner.enroll_token': { label: '签发配对码', tagClass: 'tag-accent' },
-    'runner.policy': { label: '设备策略变更', tagClass: 'tag-info' },
-    'runner.mcp_call': { label: '调用本机 MCP', tagClass: 'tag-accent' },
-    'runner.revoked': { label: '吊销设备', tagClass: 'tag-err' },
-    'employee.created': { label: '创建数字员工', tagClass: 'tag-ok' },
-    'employee.claimed': { label: '认领工牌', tagClass: 'tag-ok' },
-    'employee.revision': { label: '发布配置快照', tagClass: 'tag-info' },
-    'task.handoff': { label: '任务转人工', tagClass: 'tag-warn' },
-    'artifact.edited': { label: '修订产物', tagClass: 'tag-info' },
-    'approval.approved': { label: '审批通过', tagClass: 'tag-ok' },
-    'approval.rejected': { label: '审批驳回', tagClass: 'tag-err' },
-    'approval.returned': { label: '审批退回', tagClass: 'tag-warn' },
-    'approval.delegated': { label: '审批转交', tagClass: 'tag-warn' },
-    'guard.rule_toggle': { label: '脱敏规则开关', tagClass: 'tag-warn' },
-    'factory.cloned': { label: '克隆工作区', tagClass: 'tag-info' },
-    'factory.imported': { label: '导入工作区', tagClass: 'tag-info' },
-    'branding.updated': { label: '企业定制变更', tagClass: 'tag-info' },
-    'task.cancelled': { label: '终止任务', tagClass: 'tag-warn' },
-    'channel.deleted': { label: '解绑消息渠道', tagClass: 'tag-warn' },
+  const exact: Record<string, { label: string; tone: Tone }> = {
+    'auth.login': { label: '账号登录', tone: 'active' },
+    'auth.password_changed': { label: '修改密码', tone: 'wait' },
+    'runner.enroll_token': { label: '签发配对码', tone: 'review' },
+    'runner.policy': { label: '设备策略变更', tone: 'active' },
+    'runner.mcp_call': { label: '调用本机 MCP', tone: 'review' },
+    'runner.revoked': { label: '吊销设备', tone: 'danger' },
+    'employee.created': { label: '创建数字员工', tone: 'ok' },
+    'employee.claimed': { label: '认领工牌', tone: 'ok' },
+    'employee.revision': { label: '发布配置快照', tone: 'active' },
+    'task.handoff': { label: '任务转人工', tone: 'wait' },
+    'artifact.edited': { label: '修订产物', tone: 'active' },
+    'approval.approved': { label: '审批通过', tone: 'ok' },
+    'approval.rejected': { label: '审批驳回', tone: 'danger' },
+    'approval.returned': { label: '审批退回', tone: 'wait' },
+    'approval.delegated': { label: '审批转交', tone: 'wait' },
+    'guard.rule_toggle': { label: '脱敏规则开关', tone: 'wait' },
+    'factory.cloned': { label: '克隆工作区', tone: 'active' },
+    'factory.imported': { label: '导入工作区', tone: 'active' },
+    'branding.updated': { label: '企业定制变更', tone: 'active' },
+    'task.cancelled': { label: '终止任务', tone: 'wait' },
+    'channel.deleted': { label: '解绑消息渠道', tone: 'wait' },
   };
   if (exact[a]) return exact[a];
-  if (a.startsWith('auth.')) return { label: '账号与认证', tagClass: 'tag-info' };
-  if (a.startsWith('runner.')) return { label: '宿主机操作', tagClass: 'tag-accent' };
-  if (a.startsWith('employee.')) return { label: '数字员工变更', tagClass: 'tag-ok' };
-  if (a.startsWith('approval.')) return { label: '高危审批', tagClass: 'tag-warn' };
-  if (a.startsWith('guard.')) return { label: '安全护栏', tagClass: 'tag-warn' };
-  if (a.startsWith('task.') || a.startsWith('artifact.')) return { label: '任务与产物', tagClass: 'tag-info' };
-  return { label: action || '未知事件', tagClass: 'tag-lock' };
+  if (a.startsWith('auth.')) return { label: '账号与认证', tone: 'active' };
+  if (a.startsWith('runner.')) return { label: '宿主机操作', tone: 'review' };
+  if (a.startsWith('employee.')) return { label: '数字员工变更', tone: 'ok' };
+  if (a.startsWith('approval.')) return { label: '高危审批', tone: 'wait' };
+  if (a.startsWith('guard.')) return { label: '安全护栏', tone: 'wait' };
+  if (a.startsWith('task.') || a.startsWith('artifact.')) return { label: '任务与产物', tone: 'active' };
+  return { label: action || '未知事件', tone: 'muted' };
 }
 
 export function describeResourceType(rt: string): string {
@@ -396,7 +398,7 @@ export function AuditView({
                           {a.createdAt}
                         </td>
                         <td>
-                          <span className={`pill ${meta.tagClass}`}>{meta.label}</span>
+                          <Status tone={meta.tone}>{meta.label}</Status>
                           <div className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 2 }}>
                             {a.action}
                           </div>

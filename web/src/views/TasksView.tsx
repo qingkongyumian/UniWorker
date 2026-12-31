@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { api, openTaskSSE } from '../lib/api';
 import type { Employee, Factory, Task, RunnerNode, ArtifactRecord } from '../lib/types';
 import { taskStatusMeta } from '../lib/ui';
+import { Status } from '../components/ui';
 
 export function TasksView({
   factory,
@@ -437,7 +438,7 @@ export function TasksView({
                     <span className="mono" style={{ fontSize: 12, color: 'var(--ink-3)' }}>
                       {cur.id}
                     </span>
-                    <span className={`pill ${tm.cls}`}>{tm.l}</span>
+                    <Status tone={tm.tone}>{tm.l}</Status>
                   </div>
                   <button className="btn btn-sm" onClick={() => markThread(cur.id, 'pinned')}>
                     {prefs[cur.id] === 'pinned' ? '取消固定' : '固定对话'}

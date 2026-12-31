@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../lib/api';
+import { Status } from '../components/ui';
 import type { MCPConnector, RedactionRule } from '../lib/types';
 
 export function ToolsView({
@@ -256,9 +257,9 @@ export function ToolsView({
                       {(c.tools || []).join(', ') || '—'}
                     </td>
                     <td>
-                      <span className={`pill ${c.enabled ? 'tag-ok' : 'tag-lock'}`}>
+                      <Status tone={c.enabled ? 'ok' : 'muted'}>
                         {c.enabled ? c.qps || '已启用' : '已停用'}
-                      </span>
+                      </Status>
                     </td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <button className="btn btn-sm" onClick={() => probe(c.id, c.name)}>

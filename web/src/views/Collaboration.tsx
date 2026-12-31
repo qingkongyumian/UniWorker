@@ -12,6 +12,7 @@ import type {
   Catalog,
 } from '../lib/types';
 import { taskStatusMeta } from '../lib/ui';
+import { Status } from '../components/ui';
 type Toast = (s: string) => void;
 const agents = (c: Catalog) => [
   ...c.agents.map((a) => [a, a]),
@@ -433,7 +434,7 @@ export function Inbox({ tasks, open }: { tasks: Task[]; open: (id: string) => vo
       {!tasks.length && <p>暂无待办。</p>}
       {tasks.map((t) => (
         <div className="uw-row" key={t.id}>
-          <span className={'pill ' + taskStatusMeta(t.status).cls}>{taskStatusMeta(t.status).l}</span>
+          <Status tone={taskStatusMeta(t.status).tone}>{taskStatusMeta(t.status).l}</Status>
           <div>
             <h3>
               {t.unread ? '● ' : ''}

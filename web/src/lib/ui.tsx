@@ -39,14 +39,16 @@ export function RoleIcon({ name }: { name: string }) {
   );
 }
 
-export function taskStatusMeta(s: string) {
-  if (s === 'done') return { l: '已完成', cls: 'tag-ok', c: '#059669' };
-  if (s === 'waiting_input') return { l: '待回复', cls: 'tag-info', c: '#2563eb' };
-  if (s === 'waiting_approval') return { l: '待审批', cls: 'tag-warn', c: '#d97706' };
-  if (s === 'in_progress') return { l: '执行中', cls: 'tag-accent', c: '#5661c9' };
-  if (s === 'cancelled') return { l: '已取消', cls: 'tag-lock', c: '#64748b' };
-  if (s === 'blocked' || s === 'failed') return { l: s === 'blocked' ? '已阻塞' : '失败', cls: 'tag-err', c: '#dc2626' };
-  return { l: '待处理', cls: 'tag-lock', c: '#8395a7' };
+export type Tone = 'review' | 'ok' | 'active' | 'danger' | 'wait' | 'muted';
+
+export function taskStatusMeta(s: string): { l: string; tone: Tone; c: string } {
+  if (s === 'done') return { l: '已完成', tone: 'ok', c: '#0e785e' };
+  if (s === 'waiting_input') return { l: '待回复', tone: 'wait', c: '#9c5813' };
+  if (s === 'waiting_approval') return { l: '待审批', tone: 'danger', c: '#b04135' };
+  if (s === 'in_progress') return { l: '执行中', tone: 'active', c: '#2369ac' };
+  if (s === 'cancelled') return { l: '已取消', tone: 'muted', c: '#5d6475' };
+  if (s === 'blocked' || s === 'failed') return { l: s === 'blocked' ? '已阻塞' : '失败', tone: 'danger', c: '#b04135' };
+  return { l: '待处理', tone: 'muted', c: '#5d6475' };
 }
 
 export const LockSvg = () => (

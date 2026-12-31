@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { AuditLog, Employee, Factory, RunnerNode } from '../lib/types';
 import { describeAuditAction } from './AuditView';
+import { Status } from '../components/ui';
 
 const AGENT_CLIS = new Set([
   'codex', 'claude', 'qoder', 'qodercli', 'qoderclicn', 'agy', 'antigravity',
@@ -263,10 +264,9 @@ export function HostsView({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <h1 style={{ margin: 0, fontSize: 20, fontWeight: 750 }}>{h.name}</h1>
-                <span className={`pill ${h.status === 'online' ? 'tag-ok' : 'tag-lock'}`}>
-                  <span className={`dot ${h.status === 'online' ? 'dot-ok pulse' : 'dot-muted'}`} />
+                <Status tone={h.status === 'online' ? 'ok' : 'muted'}>
                   {h.status === 'online' ? '在线' : h.status === 'revoked' ? '已吊销' : '离线'}
-                </span>
+                </Status>
                 {h.e2eeEnabled && <span className="tag tag-accent">E2EE 隧道</span>}
               </div>
               <div style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 4 }}>
@@ -428,17 +428,17 @@ export function HostsView({
                               </span>
                             </td>
                             <td style={{ textAlign: 'right' }}>
-                              <span
-                                className={`pill ${
+                              <Status
+                                tone={
                                   m.healthStatus === 'online'
-                                    ? 'tag-ok'
+                                    ? 'ok'
                                     : m.healthStatus === 'error'
-                                      ? 'tag-err'
-                                      : 'tag-warn'
-                                }`}
+                                      ? 'danger'
+                                      : 'wait'
+                                }
                               >
                                 {m.healthStatus || '未知'}
-                              </span>
+                              </Status>
                             </td>
                           </tr>
                         );
@@ -534,7 +534,7 @@ export function HostsView({
                                 {a.createdAt}
                               </td>
                               <td>
-                                <span className={`pill ${meta.tagClass}`}>{meta.label}</span>
+                                <Status tone={meta.tone}>{meta.label}</Status>
                               </td>
                               <td style={{ fontSize: 12.5 }}>{a.actorName || '系统'}</td>
                               <td style={{ color: 'var(--ink-2)', wordBreak: 'break-word' }}>{a.detail || '—'}</td>

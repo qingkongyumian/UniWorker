@@ -5,7 +5,7 @@ import { Notices } from './views/Notices';
 import { Operations } from './views/Operations';
 import { WorkView } from './views/WorkView';
 import { Sessions, Thread, Resources, Inbox, Members, Channels } from './views/Collaboration';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, getToken, setToken, setUnauthorizedHandler, setFactoryId, openWorkspaceSSE } from './lib/api';
 import { ConnectHostModal, CreateEmployeeModal, NewTaskModal } from './components/Modals';
 import { HostsView } from './views/HostsView';
@@ -14,6 +14,7 @@ import { TasksView } from './views/TasksView';
 import { ToolsView } from './views/ToolsView';
 import { AuditView } from './views/AuditView';
 import type { AppSettings, BrandingConfig } from './lib/types';
+import { ErrorBoundary, useToast } from './components/ui';
 
 const DEFAULT_BRANDING: BrandingConfig = {
   orgName: '',
@@ -361,15 +362,10 @@ export default function App() {
   const [mode, setMode] = useState<'workbench' | 'board'>('workbench');
   const [gallery, setGallery] = useState(false);
   const [err, error] = useState('');
-  const [msg, notify] = useState('');
   const [busy, setBusy] = useState(false);
-  const timer = useRef<number>(0);
   const generation = useRef(0);
-  function toast(text: string) {
-    notify(text);
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => notify(''), 4000);
-  }
+  const { push } = useToast();
+  const toast = useCallback((text: string) => push(text), [push]);
   function logout() {
     generation.current++;
     if (getToken()) {
@@ -666,6 +662,7 @@ export default function App() {
     open('profile');
   };
   return (
+    <ErrorBoundary resetKey={page} onReset={reload}>
     <div className="app">
       <BrowserAlert
         key={user.userId}
@@ -1205,14 +1202,8 @@ export default function App() {
           </section>
         </div>
       )}
-      {msg && (
-        <div className="toast-wrap">
-          <div className="toast" role="status">
-            {msg}
-          </div>
-        </div>
-      )}
     </div>
+    </ErrorBoundary>
   );
 }
 
