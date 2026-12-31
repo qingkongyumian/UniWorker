@@ -41,7 +41,8 @@ type AuthPayload struct {
 	AgentX25519Pub string               `json:"agentX25519Pub"`
 	Signature      string               `json:"signature"`
 	EnrollToken    string               `json:"enrollToken,omitempty"`
-	MCPServers     []db.RunnerMCPServer `json:"mcpServers,omitempty"`
+	MCPServers     []db.RunnerMCPServer     `json:"mcpServers,omitempty"`
+	Agents         []db.RunnerAgentInstance `json:"agents,omitempty"`
 }
 
 type AuthAckPayload struct {
@@ -58,7 +59,8 @@ type HeartbeatPayload struct {
 	RunnerID    string               `json:"runnerId"`
 	Ts          int64                `json:"ts"`
 	HealthState string               `json:"healthState,omitempty"`
-	MCPServers  []db.RunnerMCPServer `json:"mcpServers,omitempty"`
+	MCPServers  []db.RunnerMCPServer     `json:"mcpServers,omitempty"`
+	Agents      []db.RunnerAgentInstance `json:"agents,omitempty"`
 }
 
 type MCPCallRequest struct {

@@ -35,6 +35,21 @@ type runnerSession struct {
 	pendingMu     sync.Mutex
 	pendingCalls  map[string]chan MCPCallResult
 	pendingProbes map[string]chan ProbeResponse
+
+	agentSyncMu    sync.Mutex
+	lastAgentSync  time.Time
+}
+
+// allowAgentSync rate-limits agent inventory reports to once a minute per runner, so a
+// misbehaving agent cannot turn the inventory into a write amplifier.
+func (rs *runnerSession) allowAgentSync() bool {
+	rs.agentSyncMu.Lock()
+	defer rs.agentSyncMu.Unlock()
+	if time.Since(rs.lastAgentSync) < time.Minute {
+		return false
+	}
+	rs.lastAgentSync = time.Now()
+	return true
 }
 
 func (rs *runnerSession) sendEncrypted(msgType string, payload any) error {
@@ -417,6 +432,9 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 	if len(ap.MCPServers) > 0 {
 		_ = h.store.SyncRunnerMCPServers(r.Context(), ap.RunnerID, ap.MCPServers)
 	}
+	if len(ap.Agents) > 0 {
+		_ = h.store.SyncRunnerAgents(r.Context(), ap.RunnerID, ap.Agents)
+	}
 
 	rs := &runnerSession{
 		id:            ap.RunnerID,
@@ -521,12 +539,26 @@ func (h *Hub) handleInner(ctx context.Context, rs *runnerSession, inner InnerMes
 		if len(hb.MCPServers) > 0 {
 			_ = h.store.SyncRunnerMCPServers(ctx, rs.id, hb.MCPServers)
 		}
+		if len(hb.Agents) > 0 && rs.allowAgentSync() {
+			_ = h.store.SyncRunnerAgents(ctx, rs.id, hb.Agents)
+		}
 		hs := hb.HealthState
 		if hs == "" {
 			hs = "online"
 		}
 		_ = h.store.UpdateRunnerHealth(ctx, rs.id, "online", hs)
 		_ = rs.sendEncrypted("heartbeat_ack", map[string]any{"status": "ok", "ts": time.Now().Unix()})
+
+	case "agent_sync":
+		var payload struct {
+			Agents []db.RunnerAgentInstance `json:"agents"`
+		}
+		if err := json.Unmarshal(inner.Payload, &payload); err != nil || !rs.allowAgentSync() {
+			return
+		}
+		// runner_id 一律取会话里的 rs.id，不信任上报内容
+		_ = h.store.SyncRunnerAgents(ctx, rs.id, payload.Agents)
+		h.emit("runner.agents", map[string]any{"runnerId": rs.id})
 
 	case "mcp_sync":
 		var payload struct {

@@ -195,6 +195,17 @@ func (s *Server) Router() http.Handler {
 		api.With(s.employeeAccess).Get("/employees/{id}/memory", s.handleGetMemory)
 		api.With(s.requireRole("admin")).Put("/employees/{id}/memory", s.handlePutMemory)
 
+		// Agent inventory & server-side agents
+		api.Get("/agents", s.handleAgentMatrix)
+		api.Get("/agents/catalog", s.handleAgentCatalog)
+		api.With(s.requireRole("admin")).Post("/agents/catalog", s.handleAgentCatalog)
+		api.Get("/runners/{id}/agents", s.handleRunnerAgents)
+		api.Get("/server-agents", s.handleServerAgents)
+		api.With(s.requireRole("admin")).Post("/server-agents", s.handleServerAgents)
+		api.With(s.requireRole("admin")).Post("/server-agents/{id}/archive", s.handleServerAgentArchive(true))
+		api.With(s.requireRole("admin")).Post("/server-agents/{id}/restore", s.handleServerAgentArchive(false))
+		api.With(s.requireRole("admin")).Post("/server-agents/{id}/probe", s.handleServerAgentProbe)
+
 		// Resource identity
 		api.Get("/identity/resolve", s.handleResolveIdentity)
 		api.Get("/identity/rules", s.handleIdentityRules)

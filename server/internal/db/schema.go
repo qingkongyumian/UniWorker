@@ -374,6 +374,49 @@ CREATE TABLE IF NOT EXISTS factory_members (
 	PRIMARY KEY(factory_id, user_id)
 );
 
+CREATE TABLE IF NOT EXISTS runner_agent_instances (
+	id TEXT PRIMARY KEY,
+	runner_id TEXT NOT NULL,
+	agent_key TEXT NOT NULL,
+	name TEXT NOT NULL,
+	handle TEXT NOT NULL DEFAULT '',
+	version TEXT NOT NULL DEFAULT '',
+	cmd TEXT NOT NULL DEFAULT '',
+	model TEXT NOT NULL DEFAULT '',
+	status TEXT NOT NULL DEFAULT 'unknown',
+	enabled INTEGER NOT NULL DEFAULT 1,
+	slots INTEGER NOT NULL DEFAULT 1,
+	active_slots INTEGER NOT NULL DEFAULT 0,
+	last_error TEXT NOT NULL DEFAULT '',
+	reported_at TEXT NOT NULL,
+	archived_at TEXT NOT NULL DEFAULT '',
+	UNIQUE(runner_id, agent_key, handle)
+);
+
+CREATE TABLE IF NOT EXISTS agent_catalog (
+	agent_key TEXT PRIMARY KEY,
+	name TEXT NOT NULL DEFAULT '',
+	latest_version TEXT NOT NULL DEFAULT '',
+	install_hint TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS server_agents (
+	id TEXT PRIMARY KEY,
+	name TEXT NOT NULL,
+	binary TEXT NOT NULL,
+	version TEXT NOT NULL DEFAULT '',
+	path TEXT NOT NULL DEFAULT '',
+	kind TEXT NOT NULL DEFAULT 'cli',
+	credential_mode TEXT NOT NULL DEFAULT 'env',
+	provider_id TEXT NOT NULL DEFAULT '',
+	sandbox_dir TEXT NOT NULL DEFAULT '',
+	slots INTEGER NOT NULL DEFAULT 1,
+	active_slots INTEGER NOT NULL DEFAULT 0,
+	enabled INTEGER NOT NULL DEFAULT 1,
+	created_at TEXT NOT NULL,
+	archived_at TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS roles (
 	id TEXT PRIMARY KEY,
 	code TEXT UNIQUE NOT NULL,

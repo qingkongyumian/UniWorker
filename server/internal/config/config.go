@@ -15,6 +15,7 @@ type Config struct {
 	SecretKey               string // UNIWORKER_SECRET_KEY: encrypts API keys at rest (falls back to JWT secret)
 	EmployeesDir            string
 	SkillsDir               string
+	AgentSandboxRoots       []string // 服务端 Agent 沙箱目录白名单根
 	LLMBaseURL              string
 	LLMAPIKey               string
 	LLMDefaultModel         string
@@ -59,6 +60,7 @@ func Load() *Config {
 		JWTSecret:               env("UNIWORKER_JWT_SECRET", "uniworker-dev-secret-change-in-production"),
 		EmployeesDir:            env("UNIWORKER_EMPLOYEES_DIR", "../employees"),
 		SkillsDir:               env("UNIWORKER_SKILLS_DIR", "../skills"),
+		AgentSandboxRoots:       splitRoots(env("UNIWORKER_AGENT_SANDBOX_ROOTS", "")),
 		LLMBaseURL:              env("UNIWORKER_LLM_BASE_URL", ""),
 		LLMAPIKey:               env("UNIWORKER_LLM_API_KEY", ""),
 		SecretKey:               env("UNIWORKER_SECRET_KEY", ""),
@@ -81,6 +83,16 @@ func Load() *Config {
 		OIDCClientSecret:        env("UNIWORKER_OIDC_CLIENT_SECRET", ""),
 		OIDCRedirectURL:         env("UNIWORKER_OIDC_REDIRECT_URL", ""),
 	}
+}
+
+func splitRoots(raw string) []string {
+	out := []string{}
+	for _, part := range strings.Split(raw, ",") {
+		if v := strings.TrimSpace(part); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 func envBool(key string, fallback bool) bool {
