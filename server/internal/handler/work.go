@@ -40,6 +40,7 @@ func (s *Server) work(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
+	items = s.scopeWork(r, items)
 	items = hideDeletedComments(items, p)
 	all := map[string]db.Work{}
 	for _, v := range items {

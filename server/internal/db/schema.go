@@ -374,6 +374,28 @@ CREATE TABLE IF NOT EXISTS factory_members (
 	PRIMARY KEY(factory_id, user_id)
 );
 
+CREATE TABLE IF NOT EXISTS roles (
+	id TEXT PRIMARY KEY,
+	code TEXT UNIQUE NOT NULL,
+	name TEXT NOT NULL,
+	description TEXT NOT NULL DEFAULT '',
+	builtin INTEGER NOT NULL DEFAULT 0,
+	data_scope TEXT NOT NULL DEFAULT 'all',
+	menus_json TEXT NOT NULL DEFAULT '{}',
+	projects_json TEXT NOT NULL DEFAULT '[]',
+	archived_at TEXT NOT NULL DEFAULT '',
+	created_at TEXT NOT NULL,
+	updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_roles (
+	user_id TEXT NOT NULL,
+	role_id TEXT NOT NULL,
+	granted_at TEXT NOT NULL,
+	granted_by TEXT NOT NULL DEFAULT '',
+	PRIMARY KEY(user_id, role_id)
+);
+
 CREATE TABLE IF NOT EXISTS resource_uids (
 	type TEXT NOT NULL,
 	id TEXT NOT NULL,

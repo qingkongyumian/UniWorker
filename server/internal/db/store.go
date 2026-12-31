@@ -169,6 +169,14 @@ func (s *Store) migrate() error {
 			}
 		}
 	}
+	// RBAC 数据范围需要任务所属项目；值由 BackfillRBAC 从 work_items.payload.tasks[] 回填。
+	if s.Driver == "postgres" {
+		_, _ = s.DB.Exec("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS project_id TEXT NOT NULL DEFAULT ''")
+	} else if _, err := s.DB.Exec("ALTER TABLE tasks ADD COLUMN project_id TEXT NOT NULL DEFAULT ''"); err != nil {
+		if !strings.Contains(strings.ToLower(err.Error()), "duplicate column") && !strings.Contains(strings.ToLower(err.Error()), "project_id") {
+			return fmt.Errorf("alter tasks add project_id: %w", err)
+		}
+	}
 	// Identity landing: audit rows carry the immutable uid of the resource they describe.
 	if s.Driver == "postgres" {
 		_, _ = s.DB.Exec("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS resource_uid TEXT NOT NULL DEFAULT ''")
@@ -680,8 +688,15 @@ func (s *Store) UpdateTaskStatus(ctx context.Context, taskID, status, checkpoint
 	return err
 }
 
-func (s *Store) TaskSummaries(ctx context.Context, actor auth.Principal) ([]Task, error) {
-	rows, err := s.query(ctx, `SELECT id, employee_id, revision_id, revision_ver, execution_mode, network_zone, runner_id, title, prompt, status, priority, trigger_source, requester_id, requester_name, requester_role, checkpoint_id, duration_sec, total_tokens, created_at, updated_at, COALESCE((SELECT substr(body,1,300) FROM task_messages WHERE task_id=tasks.id ORDER BY seq DESC LIMIT 1),''), EXISTS(SELECT 1 FROM task_messages m WHERE m.task_id=tasks.id AND m.speaker<>'user' AND m.seq>COALESCE((SELECT seq FROM inbox_reads WHERE task_id=tasks.id AND user_id=?),0)) FROM tasks WHERE (?='admin' OR requester_id=?) ORDER BY updated_at DESC,created_at DESC,id DESC`, actor.UserID, actor.Role, actor.UserID)
+const taskSummarySelect = `SELECT id, employee_id, revision_id, revision_ver, execution_mode, network_zone, runner_id, title, prompt, status, priority, trigger_source, requester_id, requester_name, requester_role, checkpoint_id, duration_sec, total_tokens, created_at, updated_at, COALESCE((SELECT substr(body,1,300) FROM task_messages WHERE task_id=tasks.id ORDER BY seq DESC LIMIT 1),''), EXISTS(SELECT 1 FROM task_messages m WHERE m.task_id=tasks.id AND m.speaker<>'user' AND m.seq>COALESCE((SELECT seq FROM inbox_reads WHERE task_id=tasks.id AND user_id=?),0)) FROM tasks`
+
+func (s *Store) taskSummariesWhere(ctx context.Context, actor auth.Principal, where string, args []any) ([]Task, error) {
+	q := taskSummarySelect
+	if where != "" {
+		q += " WHERE " + where
+	}
+	q += " ORDER BY updated_at DESC,created_at DESC,id DESC"
+	rows, err := s.query(ctx, q, append([]any{actor.UserID}, args...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -699,6 +714,39 @@ func (s *Store) TaskSummaries(ctx context.Context, actor auth.Principal) ([]Task
 	}
 
 	return out, nil
+}
+
+// TaskSummaries keeps the pre-role behaviour: admins see everything, everyone else sees their own.
+func (s *Store) TaskSummaries(ctx context.Context, actor auth.Principal) ([]Task, error) {
+	return s.taskSummariesWhere(ctx, actor, "(?='admin' OR requester_id=?)", []any{actor.Role, actor.UserID})
+}
+
+// TaskSummariesScoped applies a data scope. Unlike TaskSummaries it can widen access (department,
+// named projects) as well as narrow it, which is what a role with a broader scope is for.
+func (s *Store) TaskSummariesScoped(ctx context.Context, actor auth.Principal, sc Scope) ([]Task, error) {
+	if sc.All {
+		return s.taskSummariesWhere(ctx, actor, "", nil)
+	}
+	parts := []string{}
+	args := []any{}
+	if sc.Own {
+		parts = append(parts, "requester_id=?")
+		args = append(args, actor.UserID)
+	}
+	if sc.Dept != "" {
+		parts = append(parts, "requester_id IN (SELECT id FROM users WHERE dept=?)")
+		args = append(args, sc.Dept)
+	}
+	if len(sc.Projects) > 0 {
+		parts = append(parts, "project_id IN ("+strings.TrimSuffix(strings.Repeat("?,", len(sc.Projects)), ",")+")")
+		for _, p := range sc.Projects {
+			args = append(args, p)
+		}
+	}
+	if len(parts) == 0 {
+		return []Task{}, nil
+	}
+	return s.taskSummariesWhere(ctx, actor, strings.Join(parts, " OR "), args)
 }
 
 func (s *Store) ListTasks(ctx context.Context) ([]Task, error) {

@@ -147,6 +147,7 @@ func (s *Server) Router() http.Handler {
 	// REST + SSE API v1
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Use(s.jwtMW(s.Cfg.AuthStrict))
+		api.Use(s.menuGate)
 		s.registerV6Routes(api)
 		api.Get("/chats", s.chats)
 		api.With(s.capability("run")).Post("/chats", s.chats)
@@ -394,7 +395,31 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, s.currentPrincipal(r))
+	p := s.currentPrincipal(r)
+	perm, err := s.effectivePerm(r.Context(), p)
+	if err != nil || perm.Legacy {
+		writeJSON(w, http.StatusOK, p)
+		return
+	}
+	menus := map[string]string{}
+	for k, v := range perm.Menus {
+		menus[k] = v.String()
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"userId":      p.UserID,
+		"username":    p.Username,
+		"displayName": p.DisplayName,
+		"role":        p.Role,
+		"dept":        p.Dept,
+		"status":      p.Status,
+		"menus":       menus,
+		"scope": map[string]any{
+			"all":      perm.Scope.All,
+			"dept":     perm.Scope.Dept,
+			"own":      perm.Scope.Own,
+			"projects": perm.Scope.Projects,
+		},
+	})
 }
 
 func (s *Server) handleListEmployees(w http.ResponseWriter, r *http.Request) {
@@ -551,7 +576,14 @@ func (s *Server) handleListRevisions(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleListTasks(w http.ResponseWriter, r *http.Request) {
-	tasks, err := s.Store.TaskSummaries(r.Context(), s.currentPrincipal(r))
+	p := s.currentPrincipal(r)
+	var tasks []db.Task
+	var err error
+	if perm, perr := s.effectivePerm(r.Context(), p); perr == nil && !perm.Legacy {
+		tasks, err = s.Store.TaskSummariesScoped(r.Context(), p, perm.Scope)
+	} else {
+		tasks, err = s.Store.TaskSummaries(r.Context(), p)
+	}
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
