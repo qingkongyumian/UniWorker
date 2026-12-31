@@ -663,6 +663,19 @@
   .skills-page .skill-card-ft { display: flex; gap: 8px; margin-top: auto; }
   .skills-page .skills-hint { font-size: 12px; color: var(--quiet); margin: 0; }
 
+  /* 电脑 · 设备卡片墙（作用域限定在 .hosts-page） */
+  .hosts-page .hosts-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hosts-page .hosts-count { font-size: 12.5px; color: var(--ink-3); flex: 1; }
+  .hosts-page .host-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .hosts-page .host-card { border: 1px solid var(--edge); border-radius: 12px; background: #ffffff; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .hosts-page .host-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hosts-page .host-card-hd b { font-size: 14px; }
+  .hosts-page .host-card-meta { font-size: 12px; color: var(--ink-3); }
+  .hosts-page .host-card-kv { display: grid; grid-template-columns: repeat(3, auto 1fr); gap: 4px 8px; font-size: 12.5px; align-items: baseline; }
+  .hosts-page .host-card-kv span { color: var(--quiet); }
+  .hosts-page .host-card-ft { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .hosts-page .hosts-heartbeat { font-size: 11px; color: var(--quiet); flex: 1; }
+
   /* ===== Compact desktop safety ===== */
   @media (max-width: 1260px) {
     .wb-list { width: 272px; }

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { AuditLog, Employee, Factory, RunnerNode } from '../lib/types';
 import { describeAuditAction } from './AuditView';
-import { Status } from '../components/ui';
+import { Seg, Status } from '../components/ui';
 
 const AGENT_CLIS = new Set([
   'codex', 'claude', 'qoder', 'qodercli', 'qoderclicn', 'agy', 'antigravity',
@@ -56,6 +56,7 @@ export function HostsView({
   const [expandedMcps, setExpandedMcps] = useState<Record<string, boolean>>({});
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
+  const [view, setView] = useState<'console' | 'grid'>('console');
 
   const h = runners.find((r) => r.id === selectedId) || runners[0];
 
@@ -158,6 +159,19 @@ export function HostsView({
     }
   };
 
+  const probeHost = async (runner: RunnerNode) => {
+    try {
+      const r = await api.probeRunner(runner.id);
+      const list = r?.mcpServers || [];
+      onToast(
+        `「${runner.name}」探活完成：${list.length} 个 MCP，在线 ${list.filter((m: { healthStatus?: string }) => m.healthStatus === 'online').length} 个`,
+      );
+      onReload();
+    } catch (e: any) {
+      onToast(e?.message || '探测失败（确认宿主机在线）');
+    }
+  };
+
   const runRevoke = async () => {
     if (!window.confirm(`确认吊销并断开宿主机「${h.name}」？`)) return;
     try {
@@ -186,6 +200,77 @@ export function HostsView({
     : 'systemctl --user status uniworker-agent';
   const logPath = isWin ? '%USERPROFILE%\\.uniworker\\logs\\agent.log' : '~/.uniworker/logs/agent.log';
 
+  if (view === 'grid') {
+    return (
+      <div className="scroll">
+        <div className="wrap hosts-page">
+          <div className="hosts-toolbar">
+            <Seg
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'console', label: '分栏控制台' },
+                { value: 'grid', label: '设备卡片' },
+              ]}
+            />
+            <span className="hosts-count">
+              {onlineCount} 在线 · {runners.length} 台 · {totalMcps} 个启用 MCP
+            </span>
+            <button className="btn btn-violet btn-sm" onClick={onOpenConnect}>
+              + 接入电脑
+            </button>
+          </div>
+          <div className="host-grid">
+            {runners.map((x) => {
+              const on = x.status === 'online';
+              const list = x.mcpServers || [];
+              const tools = list.reduce((n, m) => n + (m.tools?.length || 0), 0);
+              return (
+                <div key={x.id} className="host-card">
+                  <div className="host-card-hd">
+                    <b className="truncate">{x.name}</b>
+                    <Status tone={on ? 'ok' : x.status === 'revoked' ? 'danger' : 'muted'}>
+                      {on ? '在线' : x.status === 'revoked' ? '已吊销' : '离线'}
+                    </Status>
+                  </div>
+                  <div className="host-card-meta">
+                    {x.networkZone} · {x.osArch || '系统未知'} · Agent {x.agentVersion || '版本未知'}
+                  </div>
+                  <div className="host-card-kv">
+                    <span>MCP</span>
+                    <b>{list.length}</b>
+                    <span>工具</span>
+                    <b>{tools}</b>
+                    <span>并发</span>
+                    <b>
+                      {x.activeTasks || 0} / {x.maxConcurrentTasks || 0}
+                    </b>
+                  </div>
+                  <div className="host-card-ft">
+                    {x.e2eeEnabled && <span className="tag tag-accent">E2EE</span>}
+                    <span className="hosts-heartbeat mono">{x.lastHeartbeatAt || '无心跳'}</span>
+                    <button className="btn btn-sm" onClick={() => probeHost(x)}>
+                      探活
+                    </button>
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => {
+                        setSelectedId(x.id);
+                        setView('console');
+                      }}
+                    >
+                      打开控制台
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="wb">
       <aside className="wb-list" style={{ width: 292 }}>
@@ -196,6 +281,14 @@ export function HostsView({
               {onlineCount} 在线 · {totalMcps} MCP
             </span>
           </div>
+          <Seg
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'console', label: '分栏控制台' },
+              { value: 'grid', label: '设备卡片' },
+            ]}
+          />
         </div>
         <div className="wb-list-body">
           {runners.map((x) => {
