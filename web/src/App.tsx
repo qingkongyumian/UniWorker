@@ -20,8 +20,8 @@ import { ToolsView } from './views/ToolsView';
 import { AuditView } from './views/AuditView';
 import { McpView } from './views/McpView';
 import { SkillsView } from './views/SkillsView';
-import type { AppSettings, BrandingConfig } from './lib/types';
-import { ErrorBoundary, useToast } from './components/ui';
+import type { AppSettings, BrandingConfig, Employee } from './lib/types';
+import { DataTable, ErrorBoundary, Seg, Status, useToast, type Column } from './components/ui';
 
 const DEFAULT_BRANDING: BrandingConfig = {
   orgName: '',
@@ -394,7 +394,7 @@ export default function App() {
   const [brand, setBrand] = useState<BrandingConfig>(DEFAULT_BRANDING);
   const [ackPw, setAckPw] = useState(false);
   const [mode, setMode] = useState<'workbench' | 'board'>('workbench');
-  const [gallery, setGallery] = useState(false);
+  const [staffView, setStaffView] = useState<'stage' | 'gallery' | 'directory'>('stage');
   const [err, error] = useState('');
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
@@ -679,9 +679,6 @@ export default function App() {
         >
           管理员工
         </button>
-        <button className="btn" onClick={() => setGallery(!gallery)}>
-          {gallery ? '工牌展示' : '员工列表'}
-        </button>
         <button className="btn btn-violet" onClick={() => open('new')}>
           + 创建员工
         </button>
@@ -696,6 +693,44 @@ export default function App() {
     setEmp(id);
     open('profile');
   };
+  const staffColumns: Column<Employee>[] = [
+    { key: 'badge', header: '工牌号', render: (e) => <code className="mono">{e.badge}</code> },
+    { key: 'name', header: '姓名', render: (e) => e.name },
+    { key: 'role', header: '岗位', render: (e) => e.role },
+    { key: 'category', header: '分类', render: (e) => e.category },
+    {
+      key: 'status',
+      header: '状态',
+      render: (e) => (
+        <Status tone={e.status === '已上岗' ? 'ok' : e.status === '待认领' ? 'wait' : 'muted'}>{e.status}</Status>
+      ),
+    },
+    { key: 'supervisor', header: '负责人', render: (e) => e.supervisor || '待认领' },
+    { key: 'model', header: '模型', render: (e) => e.model || '默认' },
+    {
+      key: 'tasks',
+      header: '完成任务',
+      align: 'right',
+      sort: (a, b) => (a.tasksCompleted || 0) - (b.tasksCompleted || 0),
+      render: (e) => e.tasksCompleted || 0,
+    },
+    {
+      key: 'act',
+      header: '',
+      align: 'right',
+      render: (e) => (
+        <span style={{ display: 'inline-flex', gap: 6 }}>
+          <button className="btn btn-sm" onClick={() => profile(e.id)}>
+            档案
+          </button>
+          <button className="btn btn-sm" onClick={() => newTask(e.id)}>
+            委派
+          </button>
+        </span>
+      ),
+    },
+  ];
+
   return (
     <ErrorBoundary resetKey={page} onReset={reload}>
     <div className="app">
@@ -880,16 +915,38 @@ export default function App() {
             onToast={toast}
           />
         ) : page === 'employees' && employees.length ? (
-          <BadgeHallView
-            factory={factory}
-            employees={employees}
-            channels={[]}
-            mode={gallery ? 'gallery' : 'stage'}
-            badgeTitle={brand.badgeTitle}
-            onOpenEmployee={profile}
-            onClaim={profile}
-            onDelegateTask={newTask}
-          />
+          <>
+            <div className="staff-toolbar-bar">
+              <Seg
+                value={staffView}
+                onChange={setStaffView}
+                options={[
+                  { value: 'stage', label: '工牌舞台' },
+                  { value: 'gallery', label: '工牌墙' },
+                  { value: 'directory', label: '员工目录' },
+                ]}
+              />
+              <span className="staff-count">{employees.length} 名数字员工</span>
+            </div>
+            {staffView === 'directory' ? (
+              <div className="scroll">
+                <div className="wrap">
+                  <DataTable rows={employees} columns={staffColumns} rowKey={(e) => e.id} />
+                </div>
+              </div>
+            ) : (
+              <BadgeHallView
+                factory={factory}
+                employees={employees}
+                channels={[]}
+                mode={staffView === 'gallery' ? 'gallery' : 'stage'}
+                badgeTitle={brand.badgeTitle}
+                onOpenEmployee={profile}
+                onClaim={profile}
+                onDelegateTask={newTask}
+              />
+            )}
+          </>
         ) : page === 'connectors' || page === 'redact' ? (
           <ToolsView
             connectors={data.connectors}
@@ -939,6 +996,8 @@ export default function App() {
                   )}
                   <Inbox
                     tasks={pending}
+                    employees={employees}
+                    runners={runners}
                     open={(id) => {
                       setTask(id);
                       setMode('workbench');

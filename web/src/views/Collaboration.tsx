@@ -12,7 +12,7 @@ import type {
   Catalog,
 } from '../lib/types';
 import { taskStatusMeta } from '../lib/ui';
-import { Status } from '../components/ui';
+import { Chips, Drawer, Pager, Status } from '../components/ui';
 type Toast = (s: string) => void;
 const agents = (c: Catalog) => [
   ...c.agents.map((a) => [a, a]),
@@ -426,13 +426,121 @@ export function Resources({
   );
 }
 
-export function Inbox({ tasks, open }: { tasks: Task[]; open: (id: string) => void }) {
+export function Inbox({
+  tasks,
+  open,
+  employees = [],
+  runners = [],
+}: {
+  tasks: Task[];
+  open: (id: string) => void;
+  employees?: Employee[];
+  runners?: RunnerNode[];
+}) {
+  const [chip, setChip] = useState('');
+  const [who, setWho] = useState('');
+  const [host, setHost] = useState('');
+  const [zone, setZone] = useState('');
+  const [page, setPage] = useState(0);
+  const size = 10;
+
+  const count = (s: string) => tasks.filter((t) => t.status === s).length;
+  const chips = [
+    { value: '', label: '全部', count: tasks.length },
+    { value: 'waiting_approval', label: '待授权', count: count('waiting_approval') },
+    { value: 'waiting_input', label: '待补充', count: count('waiting_input') },
+    { value: 'failed', label: '失败', count: count('failed') },
+    { value: 'blocked', label: '已阻塞', count: count('blocked') },
+  ];
+  const filtered = tasks.filter(
+    (t) =>
+      (!chip || t.status === chip) &&
+      (!who || t.employeeId === who) &&
+      (!host || t.runnerId === host) &&
+      (!zone || t.networkZone === zone),
+  );
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  const cur = Math.min(page, pages - 1);
+  const rows = filtered.slice(cur * size, cur * size + size);
+  const hasFilter = !!(chip || who || host || zone);
+  const zones = [...new Set(tasks.map((t) => t.networkZone).filter(Boolean))];
+  const reset = () => {
+    setChip('');
+    setWho('');
+    setHost('');
+    setZone('');
+    setPage(0);
+  };
+
   return (
     <div className="uw-card">
       <h2>我的待办与新回复 · {tasks.length}</h2>
       <p>提问、失败和阻塞都回到原对话处理。高风险操作须在审批中心决定。</p>
-      {!tasks.length && <p>暂无待办。</p>}
-      {tasks.map((t) => (
+      <Chips
+        value={chip}
+        onChange={(v) => {
+          setChip(v);
+          setPage(0);
+        }}
+        options={chips}
+      />
+      <div className="inbox-facets">
+        <select
+          className="select select-sm"
+          value={who}
+          onChange={(e) => {
+            setWho(e.target.value);
+            setPage(0);
+          }}
+          aria-label="员工"
+        >
+          <option value="">全部员工</option>
+          {employees.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="select select-sm"
+          value={host}
+          onChange={(e) => {
+            setHost(e.target.value);
+            setPage(0);
+          }}
+          aria-label="电脑"
+        >
+          <option value="">全部电脑</option>
+          {runners.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="select select-sm"
+          value={zone}
+          onChange={(e) => {
+            setZone(e.target.value);
+            setPage(0);
+          }}
+          aria-label="网络域"
+        >
+          <option value="">全部网络域</option>
+          {zones.map((z) => (
+            <option key={z} value={z}>
+              {z}
+            </option>
+          ))}
+        </select>
+        {hasFilter && (
+          <button className="btn btn-sm" onClick={reset}>
+            重置
+          </button>
+        )}
+      </div>
+      {!filtered.length && <p>{hasFilter ? '没有匹配的待办。' : '暂无待办。'}</p>}
+      {rows.map((t) => (
         <div className="uw-row" key={t.id}>
           <Status tone={taskStatusMeta(t.status).tone}>{taskStatusMeta(t.status).l}</Status>
           <div>
@@ -459,6 +567,9 @@ export function Inbox({ tasks, open }: { tasks: Task[]; open: (id: string) => vo
           </button>
         </div>
       ))}
+      {filtered.length > size && (
+        <Pager page={cur + 1} pageSize={size} total={filtered.length} onPage={(p) => setPage(p - 1)} />
+      )}
     </div>
   );
 }
@@ -595,7 +706,9 @@ function ExecutionSwitch({
 // LiveLog streams the task's server-sent events so an execution can be watched while it runs.
 function LiveLog({ t }: { t: Task }) {
   const [open, setOpen] = useState(false);
+  const [follow, setFollow] = useState(true);
   const [lines, setLines] = useState<{ at: string; type: string; text: string }[]>([]);
+  const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const close = openTaskSSE(t.id, (type, data) => {
@@ -603,24 +716,39 @@ function LiveLog({ t }: { t: Task }) {
     });
     return close;
   }, [open, t.id]);
+  useEffect(() => {
+    if (follow && body.current) body.current.scrollTop = body.current.scrollHeight;
+  }, [lines, follow]);
   return (
     <>
-      <button className="btn btn-sm" onClick={() => setOpen(!open)}>
-        {open ? '收起实时日志' : '实时日志'}
+      <button className="btn btn-sm" onClick={() => setOpen(true)}>
+        实时日志
+        {t.status === 'in_progress' && <span className="dot dot-ok pulse" style={{ marginLeft: 6 }} />}
       </button>
-      {open && (
-        <div className="uw-card">
+      <Drawer open={open} title="实时日志" onClose={() => setOpen(false)} width={560}>
+        <div className="live-toolbar">
+          <button className={`btn btn-sm${follow ? ' btn-violet' : ''}`} onClick={() => setFollow(!follow)}>
+            跟随
+          </button>
+          <button className="btn btn-sm" onClick={() => setLines([])}>
+            清空
+          </button>
+          <span className="live-count">{lines.length} 条事件</span>
+        </div>
+        <div className="live-term" ref={body} style={{ maxHeight: 'none' }}>
           {lines.length ? (
             lines.map((l, i) => (
-              <p key={i}>
-                <code>{l.at}</code> <b>{l.type}</b> {l.text}
-              </p>
+              <div className="log-line" key={i}>
+                <span className="log-t">{l.at}</span>
+                <span className="log-src src-eino">{l.type}</span>
+                <span className="log-msg">{l.text}</span>
+              </div>
             ))
           ) : (
             <small>等待事件…任务开始执行后这里会实时滚动。</small>
           )}
         </div>
-      )}
+      </Drawer>
     </>
   );
 }
